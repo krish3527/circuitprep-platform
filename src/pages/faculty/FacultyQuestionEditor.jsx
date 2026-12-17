@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
   CheckCircle2,
@@ -17,30 +17,65 @@ import { usePlatform } from '../../context/PlatformContext';
 
 const EDITOR_FORMATS = ['Multiple Choice', 'Numerical', 'Descriptive', 'Diagram-Based'];
 
+const FORMAT_TO_TYPE = {
+  'Multiple Choice': 'MCQ',
+  Numerical: 'Numerical',
+  Descriptive: 'Short Answer',
+  'Diagram-Based': 'Circuit Diagram',
+};
+
+const TYPE_TO_FORMAT = {
+  MCQ: 'Multiple Choice',
+  Numerical: 'Numerical',
+  'Short Answer': 'Descriptive',
+  'Circuit Diagram': 'Diagram-Based',
+};
+
 export function FacultyQuestionEditor({ basePath = '/faculty' }) {
-  const { subjects, sessions, submitBackendAction } = usePlatform();
+  const { questionId } = useParams();
+  const isEditing = Boolean(questionId);
+  const navigate = useNavigate();
 
-  const [subjectId, setSubjectId] = useState(subjects[0]?.id || 'sub-eca');
-  const [sessionId, setSessionId] = useState(sessions[0]?.id || 'ses-s4-s5');
-  const [questionType, setQuestionType] = useState('Multiple Choice');
-  const [difficulty, setDifficulty] = useState('Medium');
-  const [marks, setMarks] = useState(2);
-  const [timeLimitSec, setTimeLimitSec] = useState(120);
+  const {
+    subjects,
+    sessions,
+    questions,
+    addTempQuestion,
+    updateTempQuestion,
+    submitBackendAction,
+  } = usePlatform();
 
-  const [title, setTitle] = useState('');
-  const [description, setDescription] = useState('');
-  const [options, setOptions] = useState(['', '', '', '']);
-  const [correctAnswer, setCorrectAnswer] = useState('');
-  const [unit, setUnit] = useState('');
-  const [tolerance, setTolerance] = useState('0.05');
+  const existing = isEditing ? questions.find((q) => q.id === questionId) : null;
 
-  const [formula, setFormula] = useState('');
-  const [explanation, setExplanation] = useState('');
-  const [solution, setSolution] = useState('');
+  const [subjectId, setSubjectId] = useState(
+    existing?.subjectId || subjects[0]?.id || 'sub-eca'
+  );
+  const [sessionId, setSessionId] = useState(
+    existing?.sessionId || sessions[0]?.id || 'ses-s4-s5'
+  );
+  const [questionType, setQuestionType] = useState(
+    (existing?.type && TYPE_TO_FORMAT[existing.type]) || 'Multiple Choice'
+  );
+  const [difficulty, setDifficulty] = useState(existing?.difficulty || 'Medium');
+  const [marks, setMarks] = useState(existing?.marks ?? 2);
+  const [timeLimitSec, setTimeLimitSec] = useState(existing?.timeLimitSec ?? 120);
 
-  const [imagePreview, setImagePreview] = useState('');
-  const [imageName, setImageName] = useState('');
-  const [pdfName, setPdfName] = useState('');
+  const [title, setTitle] = useState(existing?.title || '');
+  const [description, setDescription] = useState(existing?.description || '');
+  const [options, setOptions] = useState(
+    existing?.options?.length ? existing.options : ['', '', '', '']
+  );
+  const [correctAnswer, setCorrectAnswer] = useState(existing?.correctAnswer || '');
+  const [unit, setUnit] = useState(existing?.unit || '');
+  const [tolerance, setTolerance] = useState(String(existing?.tolerance ?? '0.05'));
+
+  const [formula, setFormula] = useState(existing?.formula || '');
+  const [explanation, setExplanation] = useState(existing?.explanation || '');
+  const [solution, setSolution] = useState(existing?.solution || '');
+
+  const [imagePreview, setImagePreview] = useState(existing?.diagramUrl || '');
+  const [imageName, setImageName] = useState(existing?.attachment_image || '');
+  const [pdfName, setPdfName] = useState(existing?.attachment_pdf || '');
 
   const [errorMsg, setErrorMsg] = useState('');
   const [apiFeedback, setApiFeedback] = useState('');
@@ -95,34 +130,47 @@ export function FacultyQuestionEditor({ basePath = '/faculty' }) {
   };
 
   const executeApiSubmission = () => {
-    const payload = {
-      subject_id: subjectId,
-      session_id: sessionId,
-      question_type: questionType,
+    const mappedType = FORMAT_TO_TYPE[questionType] || 'MCQ';
+    const tempRecord = {
+      subjectId,
+      sessionId,
+      type: mappedType,
       difficulty,
       marks: Number(marks) || 1,
-      time_limit_sec: Number(timeLimitSec) || 60,
+      timeLimitSec: Number(timeLimitSec) || 60,
       title: title.trim(),
       description: description.trim(),
       options: questionType === 'Multiple Choice' ? options.filter((o) => o.trim()) : [],
-      correct_answer: correctAnswer.trim(),
+      correctAnswer: correctAnswer.trim(),
       unit: questionType === 'Numerical' ? unit.trim() : '',
       tolerance: questionType === 'Numerical' ? Number(tolerance) || 0 : 0,
       formula: formula.trim(),
       explanation: explanation.trim(),
       solution: solution.trim(),
+      diagramUrl: imagePreview,
       attachment_image: imageName || null,
       attachment_pdf: pdfName || null,
       status: confirmAction,
     };
 
+    if (isEditing && existing) {
+      updateTempQuestion(existing.id, tempRecord);
+    } else {
+      addTempQuestion(tempRecord);
+    }
+
     const res = submitBackendAction({
       resource: 'questions',
-      method: 'POST',
-      payload,
+      method: isEditing ? 'PUT' : 'POST',
+      payload: tempRecord,
     });
     setConfirmAction(null);
-    setApiFeedback(res.message);
+    setApiFeedback(
+      `Updated temporary frontend Question Bank (${confirmAction}). ${res.message}`
+    );
+    if (isEditing) {
+      navigate(`${basePath}/questions`);
+    }
   };
 
   return (
@@ -138,8 +186,8 @@ export function FacultyQuestionEditor({ basePath = '/faculty' }) {
       </div>
 
       <PageHeader
-        eyebrow="Structured Authoring Studio"
-        title="Add New Question"
+        eyebrow="Authoring Workspace"
+        title={isEditing ? `Edit Question ${existing?.id || ''}` : 'Add New Question'}
         description="Compose Multiple Choice, Numerical, Descriptive, or Diagram-Based circuit questions with formulas, attachments, and step-by-step solutions."
       />
 

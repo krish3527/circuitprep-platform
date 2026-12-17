@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { CheckCircle2, Cpu, FileText, FolderUp, HelpCircle, ImagePlus, Upload } from 'lucide-react';
+import { CheckCircle2, Cpu, FileText, FolderUp, ImagePlus, Upload } from 'lucide-react';
 import { PageHeader } from '../../components/common/PageHeader';
 import { EmptyState } from '../../components/common/EmptyState';
 import { ConfirmDialog } from '../../components/common/ConfirmDialog';
@@ -259,28 +259,6 @@ export function FacultyCircuitDiagrams() {
           icon={Cpu}
           title="No circuit diagrams stored yet"
           description="Diagram assets will appear in this gallery once persisted to the backend."
-        />
-      ) : null}
-    </div>
-  );
-}
-
-export function FacultyQuizzes() {
-  const { quizzes } = usePlatform();
-
-  return (
-    <div>
-      <PageHeader
-        eyebrow="Quiz Builder"
-        title="Manage Quizzes"
-        description="Assemble topic quizzes from your Electric Circuit Analysis question bank."
-      />
-      {quizzes.length === 0 ? (
-        <EmptyState
-          illustration="waveform"
-          icon={HelpCircle}
-          title="No quizzes created yet"
-          description="Publish questions in the Question Bank first, then group them into timed quizzes."
         />
       ) : null}
     </div>

@@ -28,3 +28,5 @@ export function StatusBadge({ label, variant }) {
     </span>
   );
 }
+
+export const StatusIndicator = StatusBadge;

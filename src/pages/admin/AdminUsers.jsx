@@ -1,22 +1,32 @@
 import React, { useMemo, useState } from 'react';
-import { CheckCircle2, ChevronLeft, ChevronRight, MoreHorizontal, Plus, Search, X } from 'lucide-react';
+import { CheckCircle2, FileSpreadsheet, Plus, Search, X } from 'lucide-react';
 import { PageHeader } from '../../components/common/PageHeader';
 import { EmptyState } from '../../components/common/EmptyState';
 import { ConfirmDialog } from '../../components/common/ConfirmDialog';
+import { UserManagementTable } from '../../components/admin/UserManagementTable';
+import { UserEditDialog } from '../../components/admin/UserEditDialog';
+import { RoleChangeDialog } from '../../components/admin/RoleChangeDialog';
+import { BulkImportDialog } from '../../components/admin/BulkImportDialog';
 import { usePlatform } from '../../context/PlatformContext';
 import { validateSrmEmail } from '../../utils/validation';
 
 const PAGE_SIZE = 10;
 
 export function AdminUsers({ lockedRole = null, pageTitle = 'User Management' }) {
-  const { users, submitBackendAction } = usePlatform();
+  const {
+    users,
+    submitBackendAction,
+    updateTempUser,
+    bulkImportTempUsers,
+  } = usePlatform();
+
   const [search, setSearch] = useState('');
   const [roleFilter, setRoleFilter] = useState(lockedRole || 'all');
   const [statusFilter, setStatusFilter] = useState('all');
   const [sortBy, setSortBy] = useState('name');
   const [page, setPage] = useState(1);
 
-  const [modalOpen, setModalOpen] = useState(false);
+  const [addModalOpen, setAddModalOpen] = useState(false);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [role, setRole] = useState(lockedRole || 'student');
@@ -24,7 +34,12 @@ export function AdminUsers({ lockedRole = null, pageTitle = 'User Management' })
     'Department of Electrical and Electronics Engineering'
   );
   const [formError, setFormError] = useState('');
-  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [confirmAddOpen, setConfirmAddOpen] = useState(false);
+
+  const [editingUser, setEditingUser] = useState(null);
+  const [roleChangeUser, setRoleChangeUser] = useState(null);
+  const [statusToggleUser, setStatusToggleUser] = useState(null);
+  const [bulkImportOpen, setBulkImportOpen] = useState(false);
   const [apiFeedback, setApiFeedback] = useState('');
 
   const effectiveRole = lockedRole || roleFilter;
@@ -42,9 +57,10 @@ export function AdminUsers({ lockedRole = null, pageTitle = 'User Management' })
   }, [users, effectiveRole, statusFilter, search, sortBy]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-  const paginated = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const safePage = Math.min(page, totalPages);
+  const paginated = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
-  const handleValidateForm = (e) => {
+  const handleValidateAdd = (e) => {
     e.preventDefault();
     setFormError('');
     if (!name.trim()) {
@@ -56,7 +72,7 @@ export function AdminUsers({ lockedRole = null, pageTitle = 'User Management' })
       setFormError(emailCheck.message);
       return;
     }
-    setConfirmOpen(true);
+    setConfirmAddOpen(true);
   };
 
   const confirmCreate = () => {
@@ -70,8 +86,8 @@ export function AdminUsers({ lockedRole = null, pageTitle = 'User Management' })
         department: department.trim(),
       },
     });
-    setConfirmOpen(false);
-    setModalOpen(false);
+    setConfirmAddOpen(false);
+    setAddModalOpen(false);
     setApiFeedback(res.message);
   };
 
@@ -80,34 +96,47 @@ export function AdminUsers({ lockedRole = null, pageTitle = 'User Management' })
       <PageHeader
         eyebrow="Directory Administration"
         title={pageTitle}
-        description="Search, filter, sort, and onboard official @srmist.edu.in accounts."
+        description="Search, filter, edit, manage roles, and preview CSV bulk imports for official @srmist.edu.in accounts."
         actions={
-          <button
-            type="button"
-            onClick={() => {
-              setName('');
-              setEmail('');
-              setRole(lockedRole || 'student');
-              setFormError('');
-              setModalOpen(true);
-            }}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#BE5103] px-4 py-2 text-xs font-semibold text-white hover:bg-[#B7410E]"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            Add {lockedRole === 'faculty' ? 'Faculty' : lockedRole === 'student' ? 'Student' : 'User'}
-          </button>
+          <>
+            <button
+              type="button"
+              onClick={() => setBulkImportOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-md border border-[#E9E3D9] bg-white px-3.5 py-2 text-xs font-semibold text-[#20262B] hover:border-[#069494] hover:text-[#069494]"
+            >
+              <FileSpreadsheet className="h-3.5 w-3.5" />
+              Bulk Import Users
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setName('');
+                setEmail('');
+                setRole(lockedRole || 'student');
+                setFormError('');
+                setAddModalOpen(true);
+              }}
+              className="inline-flex items-center gap-1.5 rounded-md bg-[#BE5103] px-4 py-2 text-xs font-semibold text-white hover:bg-[#B7410E]"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              Add {lockedRole === 'faculty' ? 'Faculty' : lockedRole === 'student' ? 'Student' : 'User'}
+            </button>
+          </>
         }
       />
 
       {apiFeedback && (
-        <div className="flex items-start gap-2 rounded-xl border border-[#069494]/30 bg-[#E6F4F2] px-4 py-3 text-xs font-medium text-[#20262B]">
+        <div
+          role="status"
+          className="flex items-start gap-2 rounded-md border border-[#069494]/35 bg-[#E6F4F2] px-4 py-3 text-xs font-medium text-[#20262B]"
+        >
           <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#069494]" />
           <span>{apiFeedback}</span>
         </div>
       )}
 
       {/* Search, Filters, Sorting */}
-      <div className="grid grid-cols-1 gap-3 rounded-xl border border-[#E9E3D9] bg-white p-3.5 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 border border-[#E9E3D9] bg-white p-3.5 sm:grid-cols-2 lg:grid-cols-4">
         <div className="relative">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#70777D]" />
           <input
@@ -118,7 +147,7 @@ export function AdminUsers({ lockedRole = null, pageTitle = 'User Management' })
               setPage(1);
             }}
             placeholder="Search name or @srmist.edu.in..."
-            className="w-full rounded-lg border border-[#E9E3D9] bg-[#FAF8F4] py-1.5 pl-8.5 pr-3 text-xs"
+            className="w-full rounded-md border border-[#E9E3D9] bg-[#FAF8F4] py-1.5 pl-8.5 pr-3 text-xs"
           />
         </div>
 
@@ -129,7 +158,8 @@ export function AdminUsers({ lockedRole = null, pageTitle = 'User Management' })
               setRoleFilter(e.target.value);
               setPage(1);
             }}
-            className="rounded-lg border border-[#E9E3D9] bg-[#FAF8F4] px-3 py-1.5 text-xs"
+            aria-label="Filter by role"
+            className="rounded-md border border-[#E9E3D9] bg-[#FAF8F4] px-3 py-1.5 text-xs"
           >
             <option value="all">All Roles</option>
             <option value="student">Students</option>
@@ -144,7 +174,8 @@ export function AdminUsers({ lockedRole = null, pageTitle = 'User Management' })
             setStatusFilter(e.target.value);
             setPage(1);
           }}
-          className="rounded-lg border border-[#E9E3D9] bg-[#FAF8F4] px-3 py-1.5 text-xs"
+          aria-label="Filter by status"
+          className="rounded-md border border-[#E9E3D9] bg-[#FAF8F4] px-3 py-1.5 text-xs"
         >
           <option value="all">All Statuses</option>
           <option value="active">Active</option>
@@ -155,7 +186,7 @@ export function AdminUsers({ lockedRole = null, pageTitle = 'User Management' })
           value={sortBy}
           onChange={(e) => setSortBy(e.target.value)}
           aria-label="Sort users"
-          className="rounded-lg border border-[#E9E3D9] bg-[#FAF8F4] px-3 py-1.5 text-xs"
+          className="rounded-md border border-[#E9E3D9] bg-[#FAF8F4] px-3 py-1.5 text-xs"
         >
           <option value="name">Sort by Name</option>
           <option value="email">Sort by Email</option>
@@ -163,84 +194,51 @@ export function AdminUsers({ lockedRole = null, pageTitle = 'User Management' })
         </select>
       </div>
 
-      {/* Table + Pagination Shell */}
-      <div className="overflow-hidden rounded-xl border border-[#E9E3D9] bg-white">
-        {paginated.length === 0 ? (
-          <div className="p-6">
-            <EmptyState
-              illustration="users"
-              title={users.length === 0 ? 'No users registered yet' : 'No matching users'}
-              description="User directory records will appear here once FastAPI & PostgreSQL authentication is connected."
-            />
-          </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr className="border-b border-[#E9E3D9] bg-[#FAF8F4] text-[11px] font-bold uppercase text-[#70777D]">
-                  <th className="py-3 pl-4 pr-3">Name</th>
-                  <th className="py-3 px-3">Email</th>
-                  <th className="py-3 px-3">Role</th>
-                  <th className="py-3 pl-3 pr-4 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#E9E3D9]">
-                {paginated.map((u) => (
-                  <tr key={u.id}>
-                    <td className="py-3 pl-4 pr-3 font-semibold text-[#20262B]">{u.name}</td>
-                    <td className="py-3 px-3">{u.email}</td>
-                    <td className="py-3 px-3 capitalize">{u.role}</td>
-                    <td className="py-3 pl-3 pr-4 text-right">
-                      <MoreHorizontal className="inline h-4 w-4 text-[#70777D]" />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+      {paginated.length === 0 ? (
+        <EmptyState
+          preset={users.length === 0 ? 'no-users' : 'no-search'}
+          action={
+            users.length === 0 && (
+              <button
+                type="button"
+                onClick={() => setBulkImportOpen(true)}
+                className="inline-flex items-center gap-1.5 rounded-md bg-[#069494] px-4 py-2 text-xs font-semibold text-white hover:bg-[#057d7d]"
+              >
+                <FileSpreadsheet className="h-3.5 w-3.5" />
+                Preview CSV Bulk Import
+              </button>
+            )
+          }
+        />
+      ) : (
+        <UserManagementTable
+          users={paginated}
+          page={safePage}
+          totalPages={totalPages}
+          totalCount={filtered.length}
+          onPageChange={setPage}
+          onEdit={(u) => setEditingUser(u)}
+          onChangeRole={(u) => setRoleChangeUser(u)}
+          onToggleStatus={(u) => setStatusToggleUser(u)}
+        />
+      )}
 
-        <div className="flex items-center justify-between border-t border-[#E9E3D9] bg-[#FAF8F4] px-4 py-2.5 text-xs text-[#70777D]">
-          <span>
-            Showing {filtered.length} records · Page {page} of {totalPages}
-          </span>
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              disabled={page <= 1}
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
-              className="inline-flex items-center gap-1 rounded-md border border-[#E9E3D9] bg-white px-2.5 py-1 font-medium text-[#20262B] disabled:opacity-45"
-            >
-              <ChevronLeft className="h-3.5 w-3.5" /> Prev
-            </button>
-            <button
-              type="button"
-              disabled={page >= totalPages}
-              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              className="inline-flex items-center gap-1 rounded-md border border-[#E9E3D9] bg-white px-2.5 py-1 font-medium text-[#20262B] disabled:opacity-45"
-            >
-              Next <ChevronRight className="h-3.5 w-3.5" />
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* Add User Modal */}
-      {modalOpen && (
+      {/* Add User Request Dialog */}
+      {addModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#20262B]/55 p-4">
           <form
-            onSubmit={handleValidateForm}
-            className="w-full max-w-md rounded-2xl border border-[#E9E3D9] bg-white shadow-2xl overflow-hidden"
+            onSubmit={handleValidateAdd}
+            className="w-full max-w-md border border-[#E9E3D9] bg-white shadow-xl"
           >
-            <div className="flex items-center justify-between border-b border-[#E9E3D9] px-5 py-4">
+            <div className="flex items-center justify-between border-b border-[#E9E3D9] bg-[#FAF8F4] px-5 py-4">
               <h3 className="text-sm font-bold text-[#20262B]">Onboard University User</h3>
-              <button type="button" onClick={() => setModalOpen(false)}>
+              <button type="button" onClick={() => setAddModalOpen(false)}>
                 <X className="h-4 w-4 text-[#70777D]" />
               </button>
             </div>
             <div className="p-5 space-y-3.5 text-xs">
               {formError && (
-                <div className="rounded-lg border border-[#B7410E]/30 bg-[#FFF4D8] px-3 py-2 font-semibold text-[#B7410E]">
+                <div className="rounded-md border border-[#B7410E]/35 bg-[#FFF4D8] px-3 py-2 font-semibold text-[#B7410E]">
                   {formError}
                 </div>
               )}
@@ -250,7 +248,7 @@ export function AdminUsers({ lockedRole = null, pageTitle = 'User Management' })
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-[#E9E3D9] px-3 py-2"
+                  className="mt-1 w-full rounded-md border border-[#E9E3D9] px-3 py-2"
                 />
               </div>
               <div>
@@ -262,7 +260,7 @@ export function AdminUsers({ lockedRole = null, pageTitle = 'User Management' })
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="user@srmist.edu.in"
-                  className="mt-1 w-full rounded-lg border border-[#E9E3D9] px-3 py-2"
+                  className="mt-1 w-full rounded-md border border-[#E9E3D9] px-3 py-2"
                 />
               </div>
               <div>
@@ -271,7 +269,7 @@ export function AdminUsers({ lockedRole = null, pageTitle = 'User Management' })
                   value={role}
                   disabled={Boolean(lockedRole)}
                   onChange={(e) => setRole(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-[#E9E3D9] px-3 py-2"
+                  className="mt-1 w-full rounded-md border border-[#E9E3D9] px-3 py-2"
                 >
                   <option value="student">Student</option>
                   <option value="faculty">Faculty</option>
@@ -284,21 +282,21 @@ export function AdminUsers({ lockedRole = null, pageTitle = 'User Management' })
                   type="text"
                   value={department}
                   onChange={(e) => setDepartment(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-[#E9E3D9] px-3 py-2"
+                  className="mt-1 w-full rounded-md border border-[#E9E3D9] px-3 py-2"
                 />
               </div>
             </div>
             <div className="flex justify-end gap-2 border-t border-[#E9E3D9] bg-[#FAF8F4] px-5 py-3">
               <button
                 type="button"
-                onClick={() => setModalOpen(false)}
-                className="rounded-lg border border-[#E9E3D9] bg-white px-3.5 py-1.5 text-xs font-semibold"
+                onClick={() => setAddModalOpen(false)}
+                className="rounded-md border border-[#E9E3D9] bg-white px-3.5 py-1.5 text-xs font-semibold"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="rounded-lg bg-[#BE5103] px-4 py-1.5 text-xs font-semibold text-white"
+                className="rounded-md bg-[#BE5103] px-4 py-1.5 text-xs font-semibold text-white"
               >
                 Validate Account
               </button>
@@ -308,12 +306,73 @@ export function AdminUsers({ lockedRole = null, pageTitle = 'User Management' })
       )}
 
       <ConfirmDialog
-        open={confirmOpen}
+        open={confirmAddOpen}
         title="Confirm Account Request"
-        message={`Prepare ${role} onboarding payload for ${email}?`}
+        message={`Prepare ${role} onboarding payload for ${email}? Connect the backend API to create accounts permanently.`}
         confirmLabel="Confirm"
-        onCancel={() => setConfirmOpen(false)}
+        onCancel={() => setConfirmAddOpen(false)}
         onConfirm={confirmCreate}
+      />
+
+      <UserEditDialog
+        user={editingUser}
+        open={Boolean(editingUser)}
+        onClose={() => setEditingUser(null)}
+        onSave={(userId, updates) => {
+          updateTempUser(userId, updates);
+          setEditingUser(null);
+          setApiFeedback(
+            `Updated "${updates.name}" in temporary frontend state (connect backend API to persist).`
+          );
+        }}
+      />
+
+      <RoleChangeDialog
+        user={roleChangeUser}
+        open={Boolean(roleChangeUser)}
+        onClose={() => setRoleChangeUser(null)}
+        onConfirmRoleChange={(userId, nextRole) => {
+          updateTempUser(userId, { role: nextRole });
+          setApiFeedback(
+            `Changed "${roleChangeUser.name}" role to ${nextRole} in temporary frontend state.`
+          );
+          setRoleChangeUser(null);
+        }}
+      />
+
+      <ConfirmDialog
+        open={Boolean(statusToggleUser)}
+        title={
+          statusToggleUser?.status === 'active'
+            ? 'Deactivate User in Temporary State?'
+            : 'Reactivate User in Temporary State?'
+        }
+        message={`${
+          statusToggleUser?.status === 'active' ? 'Deactivate' : 'Reactivate'
+        } "${statusToggleUser?.name}" (${statusToggleUser?.email}) in temporary frontend UI state?`}
+        confirmLabel={statusToggleUser?.status === 'active' ? 'Deactivate' : 'Reactivate'}
+        danger={statusToggleUser?.status === 'active'}
+        onCancel={() => setStatusToggleUser(null)}
+        onConfirm={() => {
+          const nextStatus = statusToggleUser.status === 'active' ? 'inactive' : 'active';
+          updateTempUser(statusToggleUser.id, { status: nextStatus });
+          setApiFeedback(
+            `Updated "${statusToggleUser.name}" account status to ${nextStatus} in temporary frontend state.`
+          );
+          setStatusToggleUser(null);
+        }}
+      />
+
+      <BulkImportDialog
+        open={bulkImportOpen}
+        onClose={() => setBulkImportOpen(false)}
+        onConfirmImport={(rows, filename) => {
+          bulkImportTempUsers(rows);
+          setBulkImportOpen(false);
+          setApiFeedback(
+            `Loaded ${rows.length} validated user(s) from "${filename}" into temporary frontend state (not persisted to a database).`
+          );
+        }}
       />
     </div>
   );

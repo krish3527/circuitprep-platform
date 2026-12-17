@@ -89,14 +89,14 @@ export function StudentSessions() {
           return (
             <motion.section
               key={ses.id}
-              initial={{ opacity: 0, y: 6 }}
+              initial={{ opacity: 0, y: 4 }}
               animate={{ opacity: 1, y: 0 }}
-              className="overflow-hidden rounded-2xl border border-[#E9E3D9] bg-white shadow-xs"
+              className="overflow-hidden rounded-lg border border-[#E9E3D9] bg-white"
             >
               <div className="flex flex-col gap-2 border-b border-[#E9E3D9] bg-[#FAF8F4] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <div className="flex items-center gap-2.5">
-                    <span className="rounded-md bg-[#BE5103] px-2.5 py-0.5 text-xs font-bold text-white">
+                    <span className="font-mono text-xs font-bold text-[#BE5103]">
                       {ses.code}
                     </span>
                     <h2 className="text-base font-bold text-[#20262B]">{ses.title}</h2>

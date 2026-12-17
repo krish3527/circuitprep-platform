@@ -1,117 +1,164 @@
 import React from 'react';
 
 /**
- * Subtle animated circuit trace & node overlay for hero banners and login screens.
+ * Clean static Series RLC circuit diagram accent for academic headers.
+ * Uses authentic resistor, inductor, capacitor, and AC source symbols.
  */
-export function CircuitTracePattern({ className = '', tone = 'warm' }) {
-  const strokePrimary = tone === 'dark' ? 'rgba(255, 206, 27, 0.22)' : 'rgba(190, 81, 3, 0.14)';
-  const strokeTeal = tone === 'dark' ? 'rgba(6, 148, 148, 0.34)' : 'rgba(6, 148, 148, 0.18)';
-  const nodeFill = tone === 'dark' ? '#FFCE1B' : '#BE5103';
-
+export function SeriesRlcSchematic({ className = '' }) {
   return (
     <svg
-      className={`pointer-events-none select-none ${className}`}
-      viewBox="0 0 600 220"
+      className={`select-none ${className}`}
+      viewBox="0 0 380 150"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
-      aria-hidden="true"
+      aria-label="Series RLC electrical circuit schematic"
     >
+      {/* Outer loop wires */}
       <path
-        d="M16 44H128L160 76H290L314 52H440"
-        stroke={strokePrimary}
-        strokeWidth="1.5"
+        d="M44 40H96 M148 40H194 M244 40H286 M312 40H340V116H44V40"
+        stroke="#20262B"
+        strokeWidth="1.6"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
+      {/* AC Source on left branch */}
+      <circle cx="44" cy="78" r="17" fill="#FAF8F4" stroke="#20262B" strokeWidth="1.6" />
       <path
-        d="M64 168H188L222 134H370L408 172H568"
-        stroke={strokeTeal}
-        strokeWidth="1.5"
+        d="M35 78C38 72 41 72 44 78C47 84 50 84 53 78"
+        stroke="#BE5103"
+        strokeWidth="1.75"
+        strokeLinecap="round"
+      />
+      <text x="14" y="82" fontSize="10" fontWeight="600" fill="#70777D" fontFamily="JetBrains Mono, monospace">
+        V(t)
+      </text>
+
+      {/* Resistor R */}
+      <path
+        d="M96 40L103 31L111 49L119 31L127 49L135 31L142 49L148 40"
+        stroke="#BE5103"
+        strokeWidth="1.75"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      {/* Minimal resistor symbol inline */}
+      <text x="117" y="22" fontSize="10" fontWeight="700" fill="#BE5103" fontFamily="JetBrains Mono, monospace">
+        R
+      </text>
+
+      {/* Inductor L */}
       <path
-        d="M440 52H458L464 42L474 62L484 42L494 62L504 42L510 52H575"
-        stroke={strokePrimary}
-        strokeWidth="1.5"
+        d="M194 40C194 31 206 31 206 40C206 31 219 31 219 40C219 31 231 31 231 40C231 31 244 31 244 40"
+        stroke="#069494"
+        strokeWidth="1.75"
         strokeLinecap="round"
-        strokeLinejoin="round"
       />
-      {/* Minimal capacitor symbol inline */}
-      <path d="M292 134V112M302 134V112" stroke={strokeTeal} strokeWidth="2" strokeLinecap="round" />
-      <circle cx="16" cy="44" r="3.5" fill={nodeFill} className="animate-circuit-node" />
-      <circle cx="290" cy="76" r="3" fill="#069494" />
-      <circle cx="575" cy="52" r="3.5" fill={nodeFill} />
-      <circle cx="568" cy="172" r="3.5" fill="#069494" className="animate-circuit-node" />
+      <text x="215" y="22" fontSize="10" fontWeight="700" fill="#069494" fontFamily="JetBrains Mono, monospace">
+        L
+      </text>
+
+      {/* Capacitor C */}
+      <line x1="286" y1="40" x2="295" y2="40" stroke="#20262B" strokeWidth="1.6" />
+      <line x1="295" y1="26" x2="295" y2="54" stroke="#20262B" strokeWidth="2" strokeLinecap="round" />
+      <line x1="303" y1="26" x2="303" y2="54" stroke="#20262B" strokeWidth="2" strokeLinecap="round" />
+      <line x1="303" y1="40" x2="312" y2="40" stroke="#20262B" strokeWidth="1.6" />
+      <text x="295" y="20" fontSize="10" fontWeight="700" fill="#20262B" fontFamily="JetBrains Mono, monospace">
+        C
+      </text>
+
+      {/* Ground symbol at bottom */}
+      <line x1="192" y1="116" x2="192" y2="128" stroke="#20262B" strokeWidth="1.5" />
+      <line x1="181" y1="128" x2="203" y2="128" stroke="#20262B" strokeWidth="1.5" strokeLinecap="round" />
+      <line x1="185" y1="133" x2="199" y2="133" stroke="#20262B" strokeWidth="1.5" strokeLinecap="round" />
+      <line x1="189" y1="138" x2="195" y2="138" stroke="#20262B" strokeWidth="1.5" strokeLinecap="round" />
     </svg>
   );
 }
 
 /**
- * Electrical damped-waveform separator line.
+ * Clean waveform section separator.
  */
 export function WaveformDivider({ className = '' }) {
   return (
     <div className={`w-full overflow-hidden py-1 ${className}`} aria-hidden="true">
-      <svg viewBox="0 0 800 24" className="h-5 w-full" preserveAspectRatio="none" fill="none">
-        <line x1="0" y1="12" x2="290" y2="12" stroke="#E9E3D9" strokeWidth="1" />
+      <svg viewBox="0 0 800 20" className="h-4 w-full" preserveAspectRatio="none" fill="none">
+        <line x1="0" y1="10" x2="340" y2="10" stroke="#E9E3D9" strokeWidth="1" />
         <path
-          d="M290 12 Q305 2 320 12 T350 12 T380 12 T410 12 T440 12 T470 12 T500 12"
+          d="M340 10 Q352 2 364 10 T388 10 T412 10 T436 10 T460 10"
           stroke="#069494"
-          strokeWidth="1.5"
+          strokeWidth="1.35"
           strokeLinecap="round"
-          opacity="0.6"
+          opacity="0.7"
         />
-        <line x1="500" y1="12" x2="800" y2="12" stroke="#E9E3D9" strokeWidth="1" />
-        <circle cx="290" cy="12" r="2.5" fill="#BE5103" />
-        <circle cx="500" cy="12" r="2.5" fill="#069494" />
+        <line x1="460" y1="10" x2="800" y2="10" stroke="#E9E3D9" strokeWidth="1" />
       </svg>
     </div>
   );
 }
 
 /**
- * Engineering-themed vector empty-state illustration using the exact brand palette.
+ * Minimal engineering empty-state SVG graphic (oscilloscope / resistor / directory).
  */
 export function EmptyCircuitIllustration({ variant = 'circuit' }) {
   return (
     <svg
-      width="88"
-      height="68"
-      viewBox="0 0 88 68"
+      width="84"
+      height="60"
+      viewBox="0 0 84 60"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
       className="mx-auto"
     >
-      <rect x="6" y="8" width="76" height="52" rx="8" fill="#FAF8F4" stroke="#E9E3D9" strokeWidth="1.5" />
+      <rect
+        x="6"
+        y="6"
+        width="72"
+        height="48"
+        rx="6"
+        fill="#FAF8F4"
+        stroke="#E9E3D9"
+        strokeWidth="1.25"
+      />
       {variant === 'waveform' ? (
         <>
-          <rect x="14" y="16" width="60" height="36" rx="4" fill="#FFFFFF" stroke="#E9E3D9" />
+          <line x1="16" y1="30" x2="68" y2="30" stroke="#E9E3D9" strokeWidth="1" />
           <path
-            d="M18 34H28L33 22L40 46L46 27L52 38L57 34H70"
+            d="M16 30H26L31 18L38 42L44 24L49 34L54 30H68"
             stroke="#069494"
-            strokeWidth="2"
+            strokeWidth="1.75"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
-          <circle cx="28" cy="34" r="2.5" fill="#BE5103" />
-          <circle cx="57" cy="34" r="2.5" fill="#FFCE1B" />
+          <circle cx="26" cy="30" r="2" fill="#BE5103" />
         </>
       ) : variant === 'users' ? (
         <>
-          <circle cx="36" cy="28" r="7" fill="#FFF4D8" stroke="#BE5103" strokeWidth="1.5" />
-          <path d="M23 47C23 41.5 28.8 38 36 38C43.2 38 49 41.5 49 47" stroke="#20262B" strokeWidth="1.5" strokeLinecap="round" />
-          <circle cx="56" cy="29" r="5" fill="#E6F4F2" stroke="#069494" strokeWidth="1.5" />
-          <path d="M49 47C50.5 42.5 54 40 59 40C62.5 40 65.5 41.5 67 44" stroke="#069494" strokeWidth="1.5" strokeLinecap="round" />
+          <circle cx="34" cy="25" r="6" fill="#FFF4D8" stroke="#BE5103" strokeWidth="1.4" />
+          <path
+            d="M22 43C22 37.5 27.4 34 34 34C40.6 34 46 37.5 46 43"
+            stroke="#20262B"
+            strokeWidth="1.4"
+            strokeLinecap="round"
+          />
+          <circle cx="54" cy="26" r="4.5" fill="#E6F4F2" stroke="#069494" strokeWidth="1.4" />
+          <path
+            d="M47 43C48.5 38.5 51.5 36.5 56 36.5C59.5 36.5 62 38 63.5 40.5"
+            stroke="#069494"
+            strokeWidth="1.4"
+            strokeLinecap="round"
+          />
         </>
       ) : (
         <>
-          <path d="M16 34H26L30 26L36 42L42 26L48 42L52 34H72" stroke="#BE5103" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
-          <circle cx="16" cy="34" r="3" fill="#069494" />
-          <circle cx="72" cy="34" r="3" fill="#FFCE1B" stroke="#BE5103" strokeWidth="1.2" />
-          <line x1="28" y1="50" x2="60" y2="50" stroke="#E9E3D9" strokeWidth="1.5" strokeLinecap="round" />
+          <path
+            d="M16 30H26L30 22L36 38L42 22L48 38L52 30H68"
+            stroke="#BE5103"
+            strokeWidth="1.75"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <circle cx="16" cy="30" r="2.5" fill="#069494" />
+          <circle cx="68" cy="30" r="2.5" fill="#FFCE1B" stroke="#BE5103" strokeWidth="1.1" />
         </>
       )}
     </svg>

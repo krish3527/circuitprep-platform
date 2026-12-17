@@ -26,6 +26,7 @@ export function FacultyLayout() {
         { to: '/faculty', label: 'Faculty Overview', icon: LayoutDashboard, end: true },
         { to: '/faculty/subjects', label: 'Manage Subjects', icon: BookOpen },
         { to: '/faculty/sessions', label: 'Manage Practice Sessions', icon: Layers },
+        { to: '/faculty/activities', label: 'Manage Activities', icon: FilePlus2 },
       ],
     },
     {

@@ -1,5 +1,6 @@
 import React from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { MotionConfig } from 'framer-motion';
 import { PlatformProvider } from './context/PlatformContext';
 import { ProtectedRoute } from './routes/ProtectedRoute';
 
@@ -25,13 +26,14 @@ import { FacultyLayout } from './layouts/FacultyLayout';
 import { FacultyOverview } from './pages/faculty/FacultyOverview';
 import { FacultySubjects } from './pages/faculty/FacultySubjects';
 import { FacultySessions } from './pages/faculty/FacultySessions';
+import { FacultyActivities } from './pages/faculty/FacultyActivities';
 import { FacultyQuestionBank } from './pages/faculty/FacultyQuestionBank';
 import { FacultyQuestionEditor } from './pages/faculty/FacultyQuestionEditor';
 import {
   FacultyCircuitDiagrams,
-  FacultyQuizzes,
   FacultyStudyMaterials,
 } from './pages/faculty/FacultyUploadPages';
+import { FacultyQuizzes } from './pages/faculty/FacultyQuizzes';
 import { FacultyAssessments } from './pages/faculty/FacultyAssessments';
 import { FacultyStudentPerformance } from './pages/faculty/FacultyStudentPerformance';
 
@@ -45,9 +47,10 @@ import { AdminSettings } from './pages/admin/AdminSettings';
 
 export default function App() {
   return (
-    <PlatformProvider>
-      <BrowserRouter>
-        <Routes>
+    <MotionConfig reducedMotion="user">
+      <PlatformProvider>
+        <BrowserRouter>
+          <Routes>
           {/* Login Entry Screen */}
           <Route path="/" element={<LoginPage defaultRole="student" />} />
           <Route path="/login" element={<LoginPage defaultRole="student" />} />
@@ -90,8 +93,13 @@ export default function App() {
             <Route index element={<FacultyOverview />} />
             <Route path="subjects" element={<FacultySubjects />} />
             <Route path="sessions" element={<FacultySessions />} />
+            <Route path="activities" element={<FacultyActivities />} />
             <Route path="questions" element={<FacultyQuestionBank basePath="/faculty" />} />
             <Route path="questions/new" element={<FacultyQuestionEditor basePath="/faculty" />} />
+            <Route
+              path="questions/:questionId/edit"
+              element={<FacultyQuestionEditor basePath="/faculty" />}
+            />
             <Route
               path="numericals"
               element={
@@ -164,5 +172,6 @@ export default function App() {
         </Routes>
       </BrowserRouter>
     </PlatformProvider>
+    </MotionConfig>
   );
 }
