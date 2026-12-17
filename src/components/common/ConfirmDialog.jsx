@@ -1,4 +1,5 @@
 import React from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { AlertTriangle, X } from 'lucide-react';
 
 export function ConfirmDialog({
@@ -10,57 +11,70 @@ export function ConfirmDialog({
   onConfirm,
   onCancel,
 }) {
-  if (!open) return null;
-
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#14283F]/50 p-4"
-      role="dialog"
-      aria-modal="true"
-    >
-      <div className="w-full max-w-md rounded-lg border border-[#E5E9EF] bg-white shadow-xl">
-        <div className="flex items-start justify-between border-b border-[#E5E9EF] px-5 py-4">
-          <div className="flex items-center gap-2.5">
-            <div
-              className={`flex h-8 w-8 items-center justify-center rounded-md ${
-                danger ? 'bg-red-50 text-red-700' : 'bg-[#EEF7F4] text-[#16866A]'
-              }`}
-            >
-              <AlertTriangle className="h-4 w-4" />
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#20262B]/55 p-4 backdrop-blur-[2px]"
+          role="dialog"
+          aria-modal="true"
+        >
+          <motion.div
+            initial={{ opacity: 0, scale: 0.96, y: 8 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.96, y: 8 }}
+            transition={{ duration: 0.18 }}
+            className="w-full max-w-md rounded-xl border border-[#E9E3D9] bg-white shadow-2xl overflow-hidden"
+          >
+            <div className="flex items-start justify-between border-b border-[#E9E3D9] px-5 py-4">
+              <div className="flex items-center gap-2.5">
+                <div
+                  className={`flex h-9 w-9 items-center justify-center rounded-lg border ${
+                    danger
+                      ? 'border-[#B7410E]/25 bg-[#FFF4D8] text-[#B7410E]'
+                      : 'border-[#069494]/25 bg-[#E6F4F2] text-[#069494]'
+                  }`}
+                >
+                  <AlertTriangle className="h-4 w-4" />
+                </div>
+                <h3 className="text-sm font-bold text-[#20262B]">{title}</h3>
+              </div>
+              <button
+                type="button"
+                onClick={onCancel}
+                className="rounded-md p-1 text-[#70777D] hover:bg-[#FAF8F4] hover:text-[#20262B]"
+                aria-label="Close dialog"
+              >
+                <X className="h-4 w-4" />
+              </button>
             </div>
-            <h3 className="text-sm font-semibold text-[#14283F]">{title}</h3>
-          </div>
-          <button
-            type="button"
-            onClick={onCancel}
-            className="rounded p-1 text-[#687586] hover:bg-[#F7F8FA] hover:text-[#14283F]"
-            aria-label="Close dialog"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-        <div className="px-5 py-4 text-sm text-[#24364B] leading-relaxed">{message}</div>
-        <div className="flex items-center justify-end gap-2 border-t border-[#E5E9EF] bg-[#F7F8FA] px-5 py-3 rounded-b-lg">
-          <button
-            type="button"
-            onClick={onCancel}
-            className="rounded-md border border-[#E5E9EF] bg-white px-3.5 py-1.5 text-xs font-medium text-[#24364B] hover:bg-slate-50"
-          >
-            Cancel
-          </button>
-          <button
-            type="button"
-            onClick={onConfirm}
-            className={`rounded-md px-3.5 py-1.5 text-xs font-medium text-white ${
-              danger
-                ? 'bg-red-700 hover:bg-red-800'
-                : 'bg-[#16866A] hover:bg-[#126D56]'
-            }`}
-          >
-            {confirmLabel}
-          </button>
-        </div>
-      </div>
-    </div>
+            <div className="px-5 py-4 text-sm text-[#20262B] leading-relaxed">{message}</div>
+            <div className="flex items-center justify-end gap-2 border-t border-[#E9E3D9] bg-[#FAF8F4] px-5 py-3">
+              <button
+                type="button"
+                onClick={onCancel}
+                className="rounded-lg border border-[#E9E3D9] bg-white px-4 py-2 text-xs font-semibold text-[#20262B] hover:bg-[#FAF8F4]"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={onConfirm}
+                className={`rounded-lg px-4 py-2 text-xs font-semibold text-white transition-colors ${
+                  danger
+                    ? 'bg-[#B7410E] hover:bg-[#BE5103]'
+                    : 'bg-[#069494] hover:bg-[#057d7d]'
+                }`}
+              >
+                {confirmLabel}
+              </button>
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }

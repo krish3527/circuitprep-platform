@@ -10,17 +10,30 @@ import {
   INITIAL_CONTENT_FLAGS,
 } from '../data/mockAssessments';
 
-const STORAGE_KEY = 'circuitprep_platform_state_v2';
-const AUTH_KEY = 'circuitprep_auth_session_v2';
+export const API_CONFIG = {
+  baseUrl: import.meta.env.VITE_API_BASE_URL || '/api/v1',
+  endpoints: {
+    login: '/auth/login',
+    forgotPassword: '/auth/forgot-password',
+    subjects: '/subjects',
+    sessions: '/sessions',
+    activities: '/activities',
+    questions: '/questions',
+    materials: '/materials',
+    diagrams: '/diagrams',
+    quizzes: '/quizzes',
+    assessments: '/assessments',
+    users: '/users',
+    settings: '/system/settings',
+  },
+};
 
 export const DEFAULT_SYSTEM_SETTINGS = {
-  institutionName: '',
-  academicYear: '',
-  enforceSrmEmail: true,
+  institutionName: 'SRM Institute of Science and Technology',
+  department: 'Department of Electrical and Electronics Engineering',
   allowedDomain: '@srmist.edu.in',
-  allowPracticeWithoutTimer: true,
-  requireFacultyReviewBeforePublish: false,
-  platformNotice: '',
+  enforceSrmEmail: true,
+  themeMode: 'light',
 };
 
 export function getInitialPlatformState() {
@@ -29,8 +42,13 @@ export function getInitialPlatformState() {
     sessions: INITIAL_SESSIONS,
     activities: INITIAL_ACTIVITIES,
     questions: INITIAL_QUESTIONS,
+    materials: [],
+    diagrams: [],
+    quizzes: [],
+    formulas: [],
     users: INITIAL_USERS,
     assessments: INITIAL_ASSESSMENTS,
+    notifications: [],
     studentProgress: INITIAL_STUDENT_PROGRESS,
     adminLogs: INITIAL_ADMIN_LOGS,
     contentFlags: INITIAL_CONTENT_FLAGS,
@@ -38,85 +56,40 @@ export function getInitialPlatformState() {
   };
 }
 
-export function loadPlatformState() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return getInitialPlatformState();
-    const parsed = JSON.parse(raw);
-    const seed = getInitialPlatformState();
-    return {
-      ...seed,
-      ...parsed,
-      systemSettings: { ...seed.systemSettings, ...(parsed.systemSettings || {}) },
-      studentProgress: { ...seed.studentProgress, ...(parsed.studentProgress || {}) },
-    };
-  } catch {
-    return getInitialPlatformState();
-  }
-}
+/**
+ * Future FastAPI authentication boundary.
+ * Validates SRM credentials client-side and prepares the login request payload
+ * without inventing fake user sessions or demo credentials.
+ */
+export function prepareLoginRequest({ email, role, rememberMe }) {
+  const normalized = email.trim().toLowerCase();
+  const roleLabel =
+    role === 'faculty' ? 'Faculty' : role === 'admin' ? 'Admin' : 'Student';
 
-export function savePlatformState(state) {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  } catch {
-    // Ignore storage quota errors in restricted environments
-  }
-}
-
-export function resetPlatformStorage() {
-  const seed = getInitialPlatformState();
-  savePlatformState(seed);
-  return seed;
-}
-
-export function loadAuthSession() {
-  try {
-    const raw = localStorage.getItem(AUTH_KEY);
-    if (!raw) return null;
-    return JSON.parse(raw);
-  } catch {
-    return null;
-  }
-}
-
-export function saveAuthSession(user) {
-  try {
-    if (!user) {
-      localStorage.removeItem(AUTH_KEY);
-    } else {
-      localStorage.setItem(AUTH_KEY, JSON.stringify(user));
-    }
-  } catch {
-    // Ignore storage quota errors
-  }
+  return {
+    authenticated: false,
+    pendingBackend: true,
+    endpoint: `POST ${API_CONFIG.baseUrl}${API_CONFIG.endpoints.login}`,
+    payload: {
+      email: normalized,
+      role,
+      remember_me: Boolean(rememberMe),
+    },
+    message: `Official SRM email (${normalized}) validated for ${roleLabel} portal. Connect FastAPI authentication API (${API_CONFIG.baseUrl}${API_CONFIG.endpoints.login}) to issue a verified session.`,
+  };
 }
 
 /**
- * Frontend demo authentication boundary for previewing Student, Faculty, and Admin portals.
- * Replace this function with a real backend API call when integrating authentication.
+ * Future FastAPI mutation boundary for Faculty & Admin authoring actions.
+ * Does not pretend to persist into a fake database; returns structured API readiness feedback.
  */
-export function submitLoginRequest({ email, role }) {
-  const normalized = email.trim().toLowerCase();
-  const localPart = normalized.split('@')[0] || role;
-  const displayName = localPart
-    .replace(/[._-]+/g, ' ')
-    .split(' ')
-    .filter(Boolean)
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-    .join(' ');
-
+export function prepareApiMutation({ resource, method = 'POST', payload }) {
+  const endpointPath = API_CONFIG.endpoints[resource] || `/${resource}`;
   return {
-    authenticated: true,
-    user: {
-      id: `session-${role}-${Date.now()}`,
-      name: displayName || `${role.charAt(0).toUpperCase() + role.slice(1)} User`,
-      email: normalized,
-      role,
-      department: 'Department of EEE',
-      regNumber: '',
-      section: '',
-      designation: '',
-      status: 'active',
-    },
+    persisted: false,
+    pendingBackend: true,
+    endpoint: `${method} ${API_CONFIG.baseUrl}${endpointPath}`,
+    payload,
+    message: `Validated for backend submission (${method} ${API_CONFIG.baseUrl}${endpointPath}). Connect FastAPI & PostgreSQL to save changes.`,
   };
 }

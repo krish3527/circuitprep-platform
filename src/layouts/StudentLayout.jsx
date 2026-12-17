@@ -2,50 +2,47 @@ import React from 'react';
 import {
   BarChart3,
   BookOpen,
-  Bookmark,
+  Calculator,
   ClipboardCheck,
-  Database,
+  Cpu,
+  FileQuestion,
+  History,
   Layers,
   LayoutDashboard,
+  Sigma,
   User,
 } from 'lucide-react';
 import { PortalShell } from './PortalShell';
-import { usePlatform } from '../context/PlatformContext';
 
 export function StudentLayout() {
-  const { studentProgress } = usePlatform();
-  const bookmarkCount = studentProgress?.bookmarkedQuestionIds?.length || 0;
-
   const navSections = [
     {
-      label: 'Learning',
+      label: 'Learning Workspace',
       items: [
         { to: '/student', label: 'Overview', icon: LayoutDashboard, end: true },
-        { to: '/student/subjects', label: 'My Subjects', icon: BookOpen },
+        { to: '/student/learning', label: 'My Learning', icon: BookOpen },
         { to: '/student/sessions', label: 'Practice Sessions', icon: Layers },
       ],
     },
     {
-      label: 'Practice & Tests',
+      label: 'Practice & Study',
       items: [
-        { to: '/student/questions', label: 'Question Bank', icon: Database },
-        { to: '/student/assessments', label: 'Assessments', icon: ClipboardCheck },
-        {
-          to: '/student/bookmarks',
-          label: 'My Bookmarks',
-          icon: Bookmark,
-          badge: bookmarkCount > 0 ? bookmarkCount : undefined,
-        },
+        { to: '/student/questions', label: 'Practice Questions', icon: FileQuestion },
+        { to: '/student/numericals', label: 'Numerical Problems', icon: Calculator },
+        { to: '/student/formulas', label: 'Formula Library', icon: Sigma },
+        { to: '/student/diagrams', label: 'Circuit Diagrams', icon: Cpu },
+        { to: '/student/assessments', label: 'Quizzes & Assessments', icon: ClipboardCheck },
       ],
     },
     {
-      label: 'Account & Insights',
+      label: 'Progress & Account',
       items: [
-        { to: '/student/performance', label: 'Performance', icon: BarChart3 },
+        { to: '/student/progress', label: 'My Progress', icon: BarChart3 },
+        { to: '/student/history', label: 'Learning History', icon: History },
         { to: '/student/profile', label: 'My Profile', icon: User },
       ],
     },
   ];
 
-  return <PortalShell portalLabel="Student Portal" navSections={navSections} />;
+  return <PortalShell portalLabel="Student Portal" navSections={navSections} accent="orange" />;
 }

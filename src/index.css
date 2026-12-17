@@ -1,24 +1,50 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  --color-navy: #14283f;
-  --color-emerald: #16866a;
-  --color-emerald-hover: #126d56;
-  --color-emerald-tint: #eef7f4;
-  --color-surface: #f7f8fa;
+  --color-burnt-orange: #be5103;
+  --color-terracotta: #b7410e;
+  --color-golden: #ffce1b;
+  --color-deep-teal: #069494;
+  --color-charcoal: #20262b;
+  --color-warm-offwhite: #faf8f4;
   --color-white: #ffffff;
-  --color-muted: #687586;
-  --color-border-light: #e5e9ef;
+  --color-light-cream: #fff4d8;
+  --color-pale-teal: #e6f4f2;
+  --color-muted: #70777d;
+  --color-border-warm: #e9e3d9;
+}
+
+:root {
+  --cp-bg: #faf8f4;
+  --cp-surface: #ffffff;
+  --cp-surface-alt: #fff4d8;
+  --cp-text: #20262b;
+  --cp-text-muted: #70777d;
+  --cp-border: #e9e3d9;
+  --cp-primary: #be5103;
+  --cp-primary-hover: #b7410e;
+  --cp-accent-gold: #ffce1b;
+  --cp-accent-teal: #069494;
+  --cp-accent-teal-soft: #e6f4f2;
+}
+
+html.dark-ready {
+  --cp-bg: #161a1e;
+  --cp-surface: #20262b;
+  --cp-surface-alt: #283037;
+  --cp-text: #faf8f4;
+  --cp-text-muted: #a6adb3;
+  --cp-border: #313940;
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
-    color: #14283f;
-    background-color: #f7f8fa;
+    color: var(--cp-text);
+    background-color: var(--cp-bg);
     scroll-behavior: smooth;
   }
 
@@ -33,6 +59,48 @@
   }
 }
 
+/* Subtle engineering grid background texture */
+.bg-circuit-grid {
+  background-image:
+    linear-gradient(to right, rgba(32, 38, 43, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(32, 38, 43, 0.035) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* Slow ambient zoom for login campus backdrop */
+@keyframes campusKenBurns {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.05) translate3d(-0.6%, -0.4%, 0);
+  }
+  100% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
+.animate-campus-zoom {
+  animation: campusKenBurns 24s ease-in-out infinite;
+}
+
+@keyframes pulseNode {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+}
+
+.animate-circuit-node {
+  animation: pulseNode 3.4s ease-in-out infinite;
+  transform-origin: center;
+}
+
+/* Custom warm-neutral scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -41,9 +109,9 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #cbd3de;
+  background: #d5cdc0;
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #687586;
+  background: #70777d;
 }

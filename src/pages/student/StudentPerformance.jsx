@@ -10,18 +10,17 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { BarChart3, CheckCircle2, Target, TrendingUp } from 'lucide-react';
+import { BarChart3 } from 'lucide-react';
 import { PageHeader } from '../../components/common/PageHeader';
-import { StatCard } from '../../components/common/StatCard';
 import { EmptyState } from '../../components/common/EmptyState';
 import { usePlatform } from '../../context/PlatformContext';
 
 export function StudentPerformance() {
-  const { sessions, activities, questions, studentProgress } = usePlatform();
+  const { sessions, questions, studentProgress } = usePlatform();
 
   const scoreHistory = studentProgress.scoreHistory || [];
-  const completedIds = studentProgress.completedActivityIds || [];
   const attemptedIds = studentProgress.attemptedQuestionIds || [];
+  const hasAnalytics = scoreHistory.length > 0 || attemptedIds.length > 0;
 
   const sessionPerformance = sessions.map((ses) => {
     const totalQ = questions.filter(
@@ -37,62 +36,35 @@ export function StudentPerformance() {
     };
   });
 
-  const hasAnalytics = scoreHistory.length > 0 || attemptedIds.length > 0;
-  const latestScore = scoreHistory[scoreHistory.length - 1]?.score;
-
   return (
     <div>
       <PageHeader
-        title="Performance Analytics"
-        description="Track score progression, questions attempted across sessions, and completion status."
+        eyebrow="Analytics"
+        title="My Progress"
+        description="Score trends, session completion, and topic accuracy once real attempts are recorded."
       />
-
-      <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <StatCard
-          label="Latest Assessment Accuracy"
-          value={latestScore !== undefined ? `${latestScore}%` : '—'}
-          hint={hasAnalytics ? 'From recorded attempts' : 'No attempts recorded yet'}
-          icon={TrendingUp}
-          accent
-        />
-        <StatCard
-          label="Questions Attempted"
-          value={attemptedIds.length}
-          hint={`Out of ${questions.filter((q) => q.status === 'published').length} published`}
-          icon={CheckCircle2}
-        />
-        <StatCard
-          label="Activities Completed"
-          value={`${completedIds.length} / ${activities.length}`}
-          hint="Activities marked completed"
-          icon={Target}
-          accent
-        />
-      </div>
 
       {!hasAnalytics ? (
         <EmptyState
+          illustration="waveform"
           icon={BarChart3}
-          title="No assessment attempts yet."
-          description="Charts and topic performance metrics will appear here once you complete practice activities or assessments."
+          title="No progress data yet"
+          description="Progress charts, accuracy trends, and session coverage bars will activate automatically once you complete practice questions or assessments."
         />
       ) : (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <div className="rounded-lg border border-[#E5E9EF] bg-white p-5">
-            <h2 className="text-sm font-semibold text-[#14283F]">Scores Over Time (%)</h2>
-            <p className="mt-0.5 text-xs text-[#687586]">
-              Recorded practice and assessment accuracy trend
-            </p>
+          <div className="rounded-xl border border-[#E9E3D9] bg-white p-5">
+            <h2 className="text-sm font-bold text-[#20262B]">Score Progression (%)</h2>
             <div className="mt-4 h-64 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={scoreHistory} margin={{ top: 8, right: 12, left: -16, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#E5E9EF" />
-                  <XAxis dataKey="date" tick={{ fontSize: 11, fill: '#687586' }} />
-                  <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: '#687586' }} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#E9E3D9" />
+                  <XAxis dataKey="date" tick={{ fontSize: 11, fill: '#70777D' }} />
+                  <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: '#70777D' }} />
                   <Tooltip
                     contentStyle={{
-                      borderRadius: 6,
-                      borderColor: '#E5E9EF',
+                      borderRadius: 8,
+                      borderColor: '#E9E3D9',
                       fontSize: 12,
                     }}
                   />
@@ -100,49 +72,46 @@ export function StudentPerformance() {
                     type="monotone"
                     dataKey="score"
                     name="Score (%)"
-                    stroke="#16866A"
+                    stroke="#BE5103"
                     strokeWidth={2.5}
-                    dot={{ r: 4, fill: '#14283F', strokeWidth: 0 }}
+                    dot={{ r: 4, fill: '#069494', strokeWidth: 0 }}
                   />
                 </LineChart>
               </ResponsiveContainer>
             </div>
           </div>
 
-          <div className="rounded-lg border border-[#E5E9EF] bg-white p-5">
-            <h2 className="text-sm font-semibold text-[#14283F]">
-              Session-Wise Attempted vs Available Questions
+          <div className="rounded-xl border border-[#E9E3D9] bg-white p-5">
+            <h2 className="text-sm font-bold text-[#20262B]">
+              Session Attempted vs Available
             </h2>
-            <p className="mt-0.5 text-xs text-[#687586]">
-              Coverage across S4–S5, S9–S10, and S14–S15
-            </p>
             <div className="mt-4 h-64 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart
                   data={sessionPerformance}
                   margin={{ top: 8, right: 12, left: -16, bottom: 0 }}
                 >
-                  <CartesianGrid strokeDasharray="3 3" stroke="#E5E9EF" />
-                  <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#687586' }} />
-                  <YAxis tick={{ fontSize: 11, fill: '#687586' }} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#E9E3D9" />
+                  <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#70777D' }} />
+                  <YAxis tick={{ fontSize: 11, fill: '#70777D' }} />
                   <Tooltip
                     contentStyle={{
-                      borderRadius: 6,
-                      borderColor: '#E5E9EF',
+                      borderRadius: 8,
+                      borderColor: '#E9E3D9',
                       fontSize: 12,
                     }}
                   />
                   <Bar
                     dataKey="attempted"
                     name="Attempted"
-                    fill="#16866A"
-                    radius={[3, 3, 0, 0]}
+                    fill="#069494"
+                    radius={[4, 4, 0, 0]}
                   />
                   <Bar
                     dataKey="available"
                     name="Available"
-                    fill="#14283F"
-                    radius={[3, 3, 0, 0]}
+                    fill="#BE5103"
+                    radius={[4, 4, 0, 0]}
                   />
                 </BarChart>
               </ResponsiveContainer>

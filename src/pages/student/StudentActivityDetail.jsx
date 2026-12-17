@@ -22,7 +22,7 @@ export function StudentActivityDetail() {
         action={
           <Link
             to="/student/sessions"
-            className="rounded-md bg-[#16866A] px-4 py-2 text-xs font-medium text-white"
+            className="rounded-md bg-[#BE5103] px-4 py-2 text-xs font-medium text-white"
           >
             Back to Practice Sessions
           </Link>
@@ -46,7 +46,7 @@ export function StudentActivityDetail() {
       <div className="mb-4">
         <Link
           to="/student/sessions"
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-[#687586] hover:text-[#14283F]"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#70777D] hover:text-[#20262B]"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           Back to Practice Sessions
@@ -59,7 +59,7 @@ export function StudentActivityDetail() {
         badge={
           <div className="flex items-center gap-2">
             {session && (
-              <span className="rounded bg-[#14283F] px-2 py-0.5 text-[11px] font-semibold text-white">
+              <span className="rounded-md bg-[#BE5103] px-2.5 py-0.5 text-[11px] font-bold text-white">
                 {session.code}
               </span>
             )}
@@ -69,14 +69,14 @@ export function StudentActivityDetail() {
       />
 
       {/* Tabs: Practice Questions vs Concept, Formulas & Resources */}
-      <div className="mb-5 flex flex-wrap items-center gap-2 border-b border-[#E5E9EF] pb-3">
+      <div className="mb-5 flex flex-wrap items-center gap-2 border-b border-[#E9E3D9] pb-3">
         <button
           type="button"
           onClick={() => setActiveTab('practice')}
-          className={`inline-flex items-center gap-1.5 rounded-md px-3.5 py-2 text-xs font-medium transition-colors ${
+          className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors ${
             activeTab === 'practice'
-              ? 'bg-[#14283F] text-white'
-              : 'border border-[#E5E9EF] bg-white text-[#24364B] hover:bg-[#F7F8FA]'
+              ? 'bg-[#BE5103] text-white'
+              : 'border border-[#E9E3D9] bg-white text-[#20262B] hover:bg-[#FAF8F4]'
           }`}
         >
           <FlaskConical className="h-3.5 w-3.5" />
@@ -85,10 +85,10 @@ export function StudentActivityDetail() {
         <button
           type="button"
           onClick={() => setActiveTab('overview')}
-          className={`inline-flex items-center gap-1.5 rounded-md px-3.5 py-2 text-xs font-medium transition-colors ${
+          className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors ${
             activeTab === 'overview'
-              ? 'bg-[#14283F] text-white'
-              : 'border border-[#E5E9EF] bg-white text-[#24364B] hover:bg-[#F7F8FA]'
+              ? 'bg-[#069494] text-white'
+              : 'border border-[#E9E3D9] bg-white text-[#20262B] hover:bg-[#FAF8F4]'
           }`}
         >
           <BookOpen className="h-3.5 w-3.5" />
@@ -97,7 +97,7 @@ export function StudentActivityDetail() {
       </div>
 
       {downloadNotice && (
-        <div className="mb-4 rounded-md border border-[#16866A]/30 bg-[#EEF7F4] px-4 py-2.5 text-xs font-medium text-[#126D56]">
+        <div className="mb-4 rounded-md border border-[#BE5103]/30 bg-[#FFF4D8] px-4 py-2.5 text-xs font-medium text-[#B7410E]">
           {downloadNotice}
         </div>
       )}
@@ -105,32 +105,32 @@ export function StudentActivityDetail() {
       {activeTab === 'overview' ? (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           <div className="lg:col-span-7 space-y-6">
-            <section className="rounded-lg border border-[#E5E9EF] bg-white p-5">
-              <div className="flex items-center gap-2 border-b border-[#E5E9EF] pb-2.5">
-                <BookOpen className="h-4 w-4 text-[#16866A]" />
-                <h2 className="text-sm font-semibold text-[#14283F]">Concept Introduction</h2>
+            <section className="rounded-lg border border-[#E9E3D9] bg-white p-5">
+              <div className="flex items-center gap-2 border-b border-[#E9E3D9] pb-2.5">
+                <BookOpen className="h-4 w-4 text-[#BE5103]" />
+                <h2 className="text-sm font-semibold text-[#20262B]">Concept Introduction</h2>
               </div>
-              <p className="mt-3 text-sm text-[#24364B] leading-relaxed">
+              <p className="mt-3 text-sm text-[#20262B] leading-relaxed">
                 {activity.conceptIntro}
               </p>
             </section>
 
-            <section className="rounded-lg border border-[#E5E9EF] bg-white overflow-hidden">
-              <div className="flex items-center gap-2 border-b border-[#E5E9EF] bg-[#F7F8FA] px-5 py-3">
-                <Sigma className="h-4 w-4 text-[#16866A]" />
-                <h2 className="text-sm font-semibold text-[#14283F]">Important Formulas</h2>
+            <section className="rounded-lg border border-[#E9E3D9] bg-white overflow-hidden">
+              <div className="flex items-center gap-2 border-b border-[#E9E3D9] bg-[#FAF8F4] px-5 py-3">
+                <Sigma className="h-4 w-4 text-[#BE5103]" />
+                <h2 className="text-sm font-semibold text-[#20262B]">Important Formulas</h2>
               </div>
-              <div className="divide-y divide-[#E5E9EF]">
+              <div className="divide-y divide-[#E9E3D9]">
                 {(activity.formulas || []).map((f, idx) => (
                   <div
                     key={idx}
                     className="flex flex-col gap-1 px-5 py-3 sm:flex-row sm:items-center sm:justify-between"
                   >
                     <div>
-                      <div className="text-xs font-semibold text-[#14283F]">{f.label}</div>
-                      {f.note && <div className="text-[11px] text-[#687586]">{f.note}</div>}
+                      <div className="text-xs font-semibold text-[#20262B]">{f.label}</div>
+                      {f.note && <div className="text-[11px] text-[#70777D]">{f.note}</div>}
                     </div>
-                    <code className="rounded border border-[#E5E9EF] bg-[#F7F8FA] px-3 py-1 font-mono text-xs font-medium text-[#14283F]">
+                    <code className="rounded border border-[#E9E3D9] bg-[#FAF8F4] px-3 py-1 font-mono text-xs font-medium text-[#20262B]">
                       {f.expression}
                     </code>
                   </div>
@@ -140,31 +140,31 @@ export function StudentActivityDetail() {
           </div>
 
           <div className="lg:col-span-5">
-            <section className="rounded-lg border border-[#E5E9EF] bg-white overflow-hidden">
-              <div className="flex items-center gap-2 border-b border-[#E5E9EF] bg-[#F7F8FA] px-5 py-3">
-                <FileText className="h-4 w-4 text-[#24364B]" />
-                <h2 className="text-sm font-semibold text-[#14283F]">
+            <section className="rounded-lg border border-[#E9E3D9] bg-white overflow-hidden">
+              <div className="flex items-center gap-2 border-b border-[#E9E3D9] bg-[#FAF8F4] px-5 py-3">
+                <FileText className="h-4 w-4 text-[#20262B]" />
+                <h2 className="text-sm font-semibold text-[#20262B]">
                   Faculty-Uploaded Resources
                 </h2>
               </div>
-              <div className="divide-y divide-[#E5E9EF]">
+              <div className="divide-y divide-[#E9E3D9]">
                 {(activity.resources || []).length === 0 ? (
-                  <div className="p-5 text-xs text-[#687586]">
+                  <div className="p-5 text-xs text-[#70777D]">
                     No PDF notes uploaded for this activity yet.
                   </div>
                 ) : (
                   activity.resources.map((res) => (
                     <div key={res.id} className="flex items-center justify-between gap-3 px-5 py-3.5">
                       <div className="min-w-0">
-                        <p className="truncate text-xs font-semibold text-[#14283F]">{res.title}</p>
-                        <p className="mt-0.5 text-[11px] text-[#687586]">
+                        <p className="truncate text-xs font-semibold text-[#20262B]">{res.title}</p>
+                        <p className="mt-0.5 text-[11px] text-[#70777D]">
                           {res.type} · {res.size} · {res.uploadedBy}
                         </p>
                       </div>
                       <button
                         type="button"
                         onClick={() => handleResourceOpen(res)}
-                        className="inline-flex shrink-0 items-center gap-1 rounded border border-[#E5E9EF] bg-white px-2.5 py-1.5 text-xs font-medium text-[#14283F] hover:border-[#16866A] hover:text-[#16866A]"
+                        className="inline-flex shrink-0 items-center gap-1 rounded border border-[#E9E3D9] bg-white px-2.5 py-1.5 text-xs font-medium text-[#20262B] hover:border-[#BE5103] hover:text-[#BE5103]"
                       >
                         <Download className="h-3.5 w-3.5" />
                         Open
@@ -188,15 +188,15 @@ export function StudentActivityDetail() {
 
           {/* Quick Reference Formula Sidebar beside solver */}
           <aside className="lg:col-span-4 space-y-4">
-            <div className="rounded-lg border border-[#E5E9EF] bg-white p-4">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-[#687586]">
+            <div className="rounded-lg border border-[#E9E3D9] bg-white p-4">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-[#70777D]">
                 Quick Formula Reference
               </h3>
               <div className="mt-3 space-y-2.5">
                 {(activity.formulas || []).map((f, idx) => (
-                  <div key={idx} className="rounded border border-[#E5E9EF] bg-[#F7F8FA] p-2.5">
-                    <div className="text-[11px] font-semibold text-[#14283F]">{f.label}</div>
-                    <code className="mt-1 block font-mono text-xs text-[#16866A]">
+                  <div key={idx} className="rounded border border-[#E9E3D9] bg-[#FAF8F4] p-2.5">
+                    <div className="text-[11px] font-semibold text-[#20262B]">{f.label}</div>
+                    <code className="mt-1 block font-mono text-xs text-[#BE5103]">
                       {f.expression}
                     </code>
                   </div>
@@ -204,8 +204,8 @@ export function StudentActivityDetail() {
               </div>
             </div>
 
-            <div className="rounded-lg border border-[#E5E9EF] bg-white p-4">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-[#687586]">
+            <div className="rounded-lg border border-[#E9E3D9] bg-white p-4">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-[#70777D]">
                 Attached Study Material
               </h3>
               <div className="mt-2.5 space-y-2">
@@ -214,10 +214,10 @@ export function StudentActivityDetail() {
                     key={res.id}
                     type="button"
                     onClick={() => handleResourceOpen(res)}
-                    className="flex w-full items-center justify-between rounded border border-[#E5E9EF] px-3 py-2 text-left text-xs hover:border-[#16866A]"
+                    className="flex w-full items-center justify-between rounded border border-[#E9E3D9] px-3 py-2 text-left text-xs hover:border-[#BE5103]"
                   >
-                    <span className="truncate font-medium text-[#14283F]">{res.title}</span>
-                    <span className="ml-2 shrink-0 text-[11px] text-[#16866A]">{res.type}</span>
+                    <span className="truncate font-medium text-[#20262B]">{res.title}</span>
+                    <span className="ml-2 shrink-0 text-[11px] text-[#BE5103]">{res.type}</span>
                   </button>
                 ))}
               </div>

@@ -1,139 +1,61 @@
-import React, { useState } from 'react';
-import { CheckCircle2, RotateCcw, Save } from 'lucide-react';
+import React from 'react';
+import { useNavigate } from 'react-router-dom';
+import { LogIn, ShieldCheck, User } from 'lucide-react';
 import { PageHeader } from '../../components/common/PageHeader';
-import { StatusBadge } from '../../components/common/StatusBadge';
-import { ConfirmDialog } from '../../components/common/ConfirmDialog';
+import { EmptyState } from '../../components/common/EmptyState';
 import { usePlatform } from '../../context/PlatformContext';
 
 export function ProfilePage() {
-  const { currentUser, updateCurrentUserProfile, resetAllData } = usePlatform();
-  const [name, setName] = useState(currentUser?.name || '');
-  const [department, setDepartment] = useState(currentUser?.department || '');
-  const [section, setSection] = useState(
-    currentUser?.section || currentUser?.designation || ''
-  );
-  const [savedNotice, setSavedNotice] = useState(false);
-  const [resetOpen, setResetOpen] = useState(false);
+  const { authenticatedUser, activeRole, exitWorkspace } = usePlatform();
+  const navigate = useNavigate();
 
-  const handleSave = (e) => {
-    e.preventDefault();
-    if (!name.trim()) return;
-    const updates = { name: name.trim(), department: department.trim() };
-    if (currentUser?.role === 'student') {
-      updates.section = section.trim();
-    } else {
-      updates.designation = section.trim();
-    }
-    updateCurrentUserProfile(updates);
-    setSavedNotice(true);
-    setTimeout(() => setSavedNotice(false), 3000);
+  const handleReturnLogin = () => {
+    exitWorkspace();
+    navigate('/login');
   };
 
   return (
-    <div className="max-w-3xl">
+    <div className="max-w-3xl space-y-6">
       <PageHeader
-        title="My Profile"
-        description="View and update your CircuitPrep profile information."
-        badge={<StatusBadge label={currentUser?.role || 'user'} variant="published" />}
+        eyebrow="Account Information"
+        title="Profile"
+        description="Authenticated university user details and role session status."
       />
 
-      {savedNotice && (
-        <div className="mb-4 flex items-center gap-2 rounded-md border border-[#16866A]/30 bg-[#EEF7F4] px-4 py-2.5 text-xs font-medium text-[#16866A]">
-          <CheckCircle2 className="h-4 w-4" />
-          Profile details updated.
+      {!authenticatedUser ? (
+        <EmptyState
+          illustration="users"
+          icon={User}
+          title="No authenticated user session"
+          description={`You are currently inspecting the ${activeRole || ''} workspace UI in preview mode. Sign in with an official @srmist.edu.in account once backend authentication is connected.`}
+          action={
+            <button
+              type="button"
+              onClick={handleReturnLogin}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#BE5103] px-4 py-2 text-xs font-semibold text-white hover:bg-[#B7410E]"
+            >
+              <LogIn className="h-3.5 w-3.5" />
+              Go to Sign In
+            </button>
+          }
+        />
+      ) : (
+        <div className="rounded-2xl border border-[#E9E3D9] bg-white p-6 space-y-4">
+          <div className="flex items-center gap-3">
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#BE5103] text-white font-bold">
+              {authenticatedUser.name?.[0] || 'U'}
+            </div>
+            <div>
+              <h2 className="text-base font-bold text-[#20262B]">{authenticatedUser.name}</h2>
+              <p className="text-xs text-[#70777D]">{authenticatedUser.email}</p>
+            </div>
+          </div>
+          <div className="inline-flex items-center gap-1.5 rounded-md bg-[#E6F4F2] px-3 py-1 text-xs font-semibold text-[#069494]">
+            <ShieldCheck className="h-3.5 w-3.5" />
+            Verified Role: <span className="capitalize">{authenticatedUser.role}</span>
+          </div>
         </div>
       )}
-
-      <form
-        onSubmit={handleSave}
-        className="rounded-lg border border-[#E5E9EF] bg-white p-6 space-y-4"
-      >
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div>
-            <label htmlFor="profile-name" className="block text-xs font-medium text-[#14283F]">
-              Full Name
-            </label>
-            <input
-              id="profile-name"
-              type="text"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className="mt-1.5 w-full rounded-md border border-[#E5E9EF] px-3 py-2 text-sm text-[#14283F] focus:border-[#16866A] focus:outline-none"
-            />
-          </div>
-
-          <div>
-            <label htmlFor="profile-email" className="block text-xs font-medium text-[#14283F]">
-              Official SRM Email
-            </label>
-            <input
-              id="profile-email"
-              type="email"
-              value={currentUser?.email || ''}
-              disabled
-              className="mt-1.5 w-full rounded-md border border-[#E5E9EF] bg-[#F7F8FA] px-3 py-2 text-sm text-[#687586]"
-            />
-          </div>
-
-          <div>
-            <label htmlFor="profile-dept" className="block text-xs font-medium text-[#14283F]">
-              Department
-            </label>
-            <input
-              id="profile-dept"
-              type="text"
-              value={department}
-              onChange={(e) => setDepartment(e.target.value)}
-              className="mt-1.5 w-full rounded-md border border-[#E5E9EF] px-3 py-2 text-sm text-[#14283F] focus:border-[#16866A] focus:outline-none"
-            />
-          </div>
-
-          <div>
-            <label htmlFor="profile-sec" className="block text-xs font-medium text-[#14283F]">
-              {currentUser?.role === 'student' ? 'Section / Batch' : 'Designation'}
-            </label>
-            <input
-              id="profile-sec"
-              type="text"
-              value={section}
-              onChange={(e) => setSection(e.target.value)}
-              className="mt-1.5 w-full rounded-md border border-[#E5E9EF] px-3 py-2 text-sm text-[#14283F] focus:border-[#16866A] focus:outline-none"
-            />
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E5E9EF] pt-4">
-          <button
-            type="button"
-            onClick={() => setResetOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-md border border-[#E5E9EF] bg-white px-3.5 py-2 text-xs font-medium text-[#687586] hover:text-[#14283F]"
-          >
-            <RotateCcw className="h-3.5 w-3.5" />
-            Clear Local Workspace
-          </button>
-
-          <button
-            type="submit"
-            className="inline-flex items-center gap-1.5 rounded-md bg-[#16866A] px-4 py-2 text-xs font-medium text-white hover:bg-[#126D56]"
-          >
-            <Save className="h-3.5 w-3.5" />
-            Save Profile
-          </button>
-        </div>
-      </form>
-
-      <ConfirmDialog
-        open={resetOpen}
-        title="Clear Local Workspace?"
-        message="This will clear any locally created subjects, activities, questions, or progress stored in this browser."
-        confirmLabel="Clear Workspace"
-        danger
-        onCancel={() => setResetOpen(false)}
-        onConfirm={() => {
-          resetAllData();
-          setResetOpen(false);
-        }}
-      />
     </div>
   );
 }

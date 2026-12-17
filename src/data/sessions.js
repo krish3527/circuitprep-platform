@@ -1,36 +1,36 @@
 /**
- * Initial structural practice-session blocks ready for future backend data.
- * No preloaded activities, questions, or statistics are seeded.
+ * Structural initial practice-session blocks for Electric Circuit Analysis.
+ * No invented activity counts, scores, or question records.
  */
 export const INITIAL_SESSIONS = [
   {
     id: 'ses-s4-s5',
     code: 'S4–S5',
-    subjectId: '',
-    title: 'Practice Session Block S4–S5',
-    unitLabel: 'Block 1',
-    description: 'Practice activities assigned to session block S4–S5 will appear here.',
+    subjectId: 'sub-eca',
+    title: 'Practice Session S4–S5',
+    description:
+      'Foundational DC network analysis, series-parallel reduction, and nodal/mesh formulation.',
     order: 1,
-    status: 'published',
+    status: 'active',
   },
   {
     id: 'ses-s9-s10',
     code: 'S9–S10',
-    subjectId: '',
-    title: 'Practice Session Block S9–S10',
-    unitLabel: 'Block 2',
-    description: 'Practice activities assigned to session block S9–S10 will appear here.',
+    subjectId: 'sub-eca',
+    title: 'Practice Session S9–S10',
+    description:
+      'Network theorems, equivalent circuits, and maximum power transfer verification.',
     order: 2,
-    status: 'published',
+    status: 'active',
   },
   {
     id: 'ses-s14-s15',
     code: 'S14–S15',
-    subjectId: '',
-    title: 'Practice Session Block S14–S15',
-    unitLabel: 'Block 3',
-    description: 'Practice activities assigned to session block S14–S15 will appear here.',
+    subjectId: 'sub-eca',
+    title: 'Practice Session S14–S15',
+    description:
+      'Transient response, sinusoidal steady-state phasor analysis, and resonance circuits.',
     order: 3,
-    status: 'published',
+    status: 'active',
   },
 ];

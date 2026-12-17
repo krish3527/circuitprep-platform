@@ -1,140 +1,136 @@
-import React, { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, CheckCircle2, ImagePlus, Plus, Save, Trash2, Upload } from 'lucide-react';
+import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
+import {
+  ArrowLeft,
+  CheckCircle2,
+  Cpu,
+  FileText,
+  ImagePlus,
+  Plus,
+  Save,
+  Trash2,
+  Upload,
+} from 'lucide-react';
 import { PageHeader } from '../../components/common/PageHeader';
+import { ConfirmDialog } from '../../components/common/ConfirmDialog';
 import { usePlatform } from '../../context/PlatformContext';
-import { QUESTION_TYPES } from '../../data/mockQuestions';
+
+const EDITOR_FORMATS = ['Multiple Choice', 'Numerical', 'Descriptive', 'Diagram-Based'];
 
 export function FacultyQuestionEditor({ basePath = '/faculty' }) {
-  const { questionId } = useParams();
-  const isEditing = Boolean(questionId);
-  const navigate = useNavigate();
+  const { subjects, sessions, submitBackendAction } = usePlatform();
 
-  const { subjects, sessions, activities, questions, addQuestion, updateQuestion } =
-    usePlatform();
+  const [subjectId, setSubjectId] = useState(subjects[0]?.id || 'sub-eca');
+  const [sessionId, setSessionId] = useState(sessions[0]?.id || 'ses-s4-s5');
+  const [questionType, setQuestionType] = useState('Multiple Choice');
+  const [difficulty, setDifficulty] = useState('Medium');
+  const [marks, setMarks] = useState(2);
+  const [timeLimitSec, setTimeLimitSec] = useState(120);
 
-  const existing = isEditing ? questions.find((q) => q.id === questionId) : null;
+  const [title, setTitle] = useState('');
+  const [description, setDescription] = useState('');
+  const [options, setOptions] = useState(['', '', '', '']);
+  const [correctAnswer, setCorrectAnswer] = useState('');
+  const [unit, setUnit] = useState('');
+  const [tolerance, setTolerance] = useState('0.05');
 
-  const [subjectId, setSubjectId] = useState(existing?.subjectId || subjects[0]?.id || '');
-  const [sessionId, setSessionId] = useState(existing?.sessionId || sessions[0]?.id || '');
-  const [activityId, setActivityId] = useState(existing?.activityId || activities[0]?.id || '');
-  const [title, setTitle] = useState(existing?.title || '');
-  const [description, setDescription] = useState(existing?.description || '');
-  const [type, setType] = useState(existing?.type || 'MCQ');
-  const [difficulty, setDifficulty] = useState(existing?.difficulty || 'Medium');
-  const [marks, setMarks] = useState(existing?.marks ?? 2);
-  const [timeLimitSec, setTimeLimitSec] = useState(existing?.timeLimitSec ?? 120);
-  const [diagramUrl, setDiagramUrl] = useState(existing?.diagramUrl || '');
-  const [diagramAnswerMode, setDiagramAnswerMode] = useState(
-    existing?.options?.length ? 'mcq' : 'numerical'
-  );
-  const [options, setOptions] = useState(
-    existing?.options?.length ? existing.options : ['', '', '', '']
-  );
-  const [correctAnswer, setCorrectAnswer] = useState(existing?.correctAnswer || '');
-  const [unit, setUnit] = useState(existing?.unit || '');
-  const [tolerance, setTolerance] = useState(existing?.tolerance ?? 0.05);
-  const [explanation, setExplanation] = useState(existing?.explanation || '');
-  const [solutionSteps, setSolutionSteps] = useState(
-    existing?.solutionSteps?.length ? existing.solutionSteps : ['']
-  );
-  const [formError, setFormError] = useState('');
+  const [formula, setFormula] = useState('');
+  const [explanation, setExplanation] = useState('');
+  const [solution, setSolution] = useState('');
 
-  const filteredSessions = subjectId
-    ? sessions.filter((s) => !s.subjectId || s.subjectId === subjectId)
-    : sessions;
-  const filteredActivities = sessionId
-    ? activities.filter((a) => a.sessionId === sessionId)
-    : activities;
+  const [imagePreview, setImagePreview] = useState('');
+  const [imageName, setImageName] = useState('');
+  const [pdfName, setPdfName] = useState('');
 
-  useEffect(() => {
-    if (filteredSessions.length > 0 && !filteredSessions.some((s) => s.id === sessionId)) {
-      setSessionId(filteredSessions[0].id);
-    }
-  }, [subjectId, filteredSessions, sessionId]);
+  const [errorMsg, setErrorMsg] = useState('');
+  const [apiFeedback, setApiFeedback] = useState('');
+  const [confirmAction, setConfirmAction] = useState(null); // 'draft' | 'published' | null
 
-  useEffect(() => {
-    if (filteredActivities.length > 0 && !filteredActivities.some((a) => a.id === activityId)) {
-      setActivityId(filteredActivities[0].id);
-    } else if (filteredActivities.length === 0) {
-      setActivityId('');
-    }
-  }, [sessionId, filteredActivities, activityId]);
+  const filteredSessions = sessions.filter((s) => !s.subjectId || s.subjectId === subjectId);
 
-  const usesMcqOptions =
-    type === 'MCQ' || (type === 'Circuit Diagram' && diagramAnswerMode === 'mcq');
-  const usesNumerical =
-    type === 'Numerical' ||
-    type === 'Application' ||
-    (type === 'Circuit Diagram' && diagramAnswerMode === 'numerical');
-
-  const handleImageUpload = (e) => {
+  const handleImagePick = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    setImageName(file.name);
     const reader = new FileReader();
     reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        setDiagramUrl(reader.result);
-      }
+      if (typeof reader.result === 'string') setImagePreview(reader.result);
     };
     reader.readAsDataURL(file);
   };
 
-  const handleSave = (targetStatus) => {
-    setFormError('');
+  const handlePdfPick = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setPdfName(file.name);
+  };
+
+  const validateAndRequestConfirm = (targetStatus) => {
+    setErrorMsg('');
+    setApiFeedback('');
+
     if (!title.trim() || !description.trim()) {
-      setFormError('Please provide both a question title and full problem description.');
+      setErrorMsg('Please enter both a Question Title and Problem Description.');
       return;
     }
 
-    const cleanOptions = usesMcqOptions
-      ? options.map((o) => o.trim()).filter(Boolean)
-      : [];
+    if (questionType === 'Multiple Choice') {
+      const filled = options.map((o) => o.trim()).filter(Boolean);
+      if (filled.length < 2) {
+        setErrorMsg('Provide at least two answer choices for Multiple Choice questions.');
+        return;
+      }
+      if (!correctAnswer.trim()) {
+        setErrorMsg('Select the correct answer option.');
+        return;
+      }
+    }
 
-    if (usesMcqOptions && cleanOptions.length < 2) {
-      setFormError('Please enter at least 2 answer options for MCQ format.');
+    if (questionType === 'Numerical' && !correctAnswer.trim()) {
+      setErrorMsg('Enter the expected numerical answer.');
       return;
     }
 
-    if (!String(correctAnswer).trim()) {
-      setFormError('Please specify the correct answer before saving.');
-      return;
-    }
+    setConfirmAction(targetStatus);
+  };
 
+  const executeApiSubmission = () => {
     const payload = {
-      subjectId,
-      sessionId,
-      activityId,
-      title: title.trim(),
-      description: description.trim(),
-      type,
+      subject_id: subjectId,
+      session_id: sessionId,
+      question_type: questionType,
       difficulty,
       marks: Number(marks) || 1,
-      timeLimitSec: Number(timeLimitSec) || 90,
-      diagramUrl: diagramUrl.trim(),
-      options: cleanOptions,
-      correctAnswer: String(correctAnswer).trim(),
-      unit: usesNumerical ? unit.trim() : '',
-      tolerance: usesNumerical ? Number(tolerance) || 0.05 : 0,
+      time_limit_sec: Number(timeLimitSec) || 60,
+      title: title.trim(),
+      description: description.trim(),
+      options: questionType === 'Multiple Choice' ? options.filter((o) => o.trim()) : [],
+      correct_answer: correctAnswer.trim(),
+      unit: questionType === 'Numerical' ? unit.trim() : '',
+      tolerance: questionType === 'Numerical' ? Number(tolerance) || 0 : 0,
+      formula: formula.trim(),
       explanation: explanation.trim(),
-      solutionSteps: solutionSteps.map((s) => s.trim()).filter(Boolean),
-      status: targetStatus,
+      solution: solution.trim(),
+      attachment_image: imageName || null,
+      attachment_pdf: pdfName || null,
+      status: confirmAction,
     };
 
-    if (isEditing && existing) {
-      updateQuestion(existing.id, payload);
-    } else {
-      addQuestion(payload);
-    }
-    navigate(`${basePath}/questions`);
+    const res = submitBackendAction({
+      resource: 'questions',
+      method: 'POST',
+      payload,
+    });
+    setConfirmAction(null);
+    setApiFeedback(res.message);
   };
 
   return (
-    <div className="max-w-4xl">
-      <div className="mb-4">
+    <div className="space-y-6">
+      <div>
         <Link
           to={`${basePath}/questions`}
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-[#687586] hover:text-[#14283F]"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#70777D] hover:text-[#BE5103]"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           Back to Question Bank
@@ -142,442 +138,450 @@ export function FacultyQuestionEditor({ basePath = '/faculty' }) {
       </div>
 
       <PageHeader
-        title={isEditing ? `Edit Question ${existing?.id}` : 'Add New Question'}
-        description="Dynamic authoring form adapting to MCQ, Numerical, Short Answer, Circuit Diagram, and Application formats."
+        eyebrow="Structured Authoring Studio"
+        title="Add New Question"
+        description="Compose Multiple Choice, Numerical, Descriptive, or Diagram-Based circuit questions with formulas, attachments, and step-by-step solutions."
       />
 
-      {formError && (
+      {errorMsg && (
         <div
           role="alert"
-          className="mb-4 rounded-md border border-red-200 bg-white px-4 py-2.5 text-xs text-red-700"
+          className="rounded-xl border border-[#B7410E]/30 bg-[#FFF4D8] px-4 py-3 text-xs font-semibold text-[#B7410E]"
         >
-          {formError}
+          {errorMsg}
         </div>
       )}
 
-      <div className="space-y-6 rounded-lg border border-[#E5E9EF] bg-white p-6">
-        {/* Curriculum Mapping */}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <div>
-            <label htmlFor="q-subject" className="block text-xs font-medium text-[#14283F]">
-              Subject
-            </label>
-            <select
-              id="q-subject"
-              value={subjectId}
-              onChange={(e) => setSubjectId(e.target.value)}
-              className="mt-1.5 w-full rounded-md border border-[#E5E9EF] bg-white px-3 py-2 text-xs text-[#14283F]"
-            >
-              {subjects.length === 0 ? (
-                <option value="">No subjects available yet</option>
-              ) : (
-                subjects.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.code} — {s.name}
-                  </option>
-                ))
-              )}
-            </select>
-          </div>
-
-          <div>
-            <label htmlFor="q-session" className="block text-xs font-medium text-[#14283F]">
-              Practice Session
-            </label>
-            <select
-              id="q-session"
-              value={sessionId}
-              onChange={(e) => setSessionId(e.target.value)}
-              className="mt-1.5 w-full rounded-md border border-[#E5E9EF] bg-white px-3 py-2 text-xs text-[#14283F]"
-            >
-              {filteredSessions.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.code} — {s.title}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <label htmlFor="q-activity" className="block text-xs font-medium text-[#14283F]">
-              Practical Activity
-            </label>
-            <select
-              id="q-activity"
-              value={activityId}
-              onChange={(e) => setActivityId(e.target.value)}
-              className="mt-1.5 w-full rounded-md border border-[#E5E9EF] bg-white px-3 py-2 text-xs text-[#14283F]"
-            >
-              {filteredActivities.length === 0 ? (
-                <option value="">No activities in this session yet</option>
-              ) : (
-                filteredActivities.map((a) => (
-                  <option key={a.id} value={a.id}>
-                    {a.code}: {a.title}
-                  </option>
-                ))
-              )}
-            </select>
-          </div>
+      {apiFeedback && (
+        <div
+          role="status"
+          className="flex items-start gap-2.5 rounded-xl border border-[#069494]/30 bg-[#E6F4F2] px-4 py-3 text-xs font-medium text-[#20262B]"
+        >
+          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#069494]" />
+          <span>{apiFeedback}</span>
         </div>
+      )}
 
-        {/* Question Format & Metadata */}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-4 border-t border-[#E5E9EF] pt-5">
-          <div className="sm:col-span-2">
-            <label htmlFor="q-format" className="block text-xs font-medium text-[#14283F]">
-              Question Format
-            </label>
-            <select
-              id="q-format"
-              value={type}
-              onChange={(e) => {
-                setType(e.target.value);
-                setCorrectAnswer('');
-              }}
-              className="mt-1.5 w-full rounded-md border border-[#E5E9EF] bg-white px-3 py-2 text-xs font-medium text-[#14283F]"
-            >
-              {QUESTION_TYPES.map((t) => (
-                <option key={t} value={t}>
-                  {t}
-                </option>
-              ))}
-            </select>
-          </div>
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        {/* Main Structured Editor Panels */}
+        <div className="lg:col-span-8 space-y-6">
+          {/* Panel 1: Classification & Parameters */}
+          <section className="rounded-2xl border border-[#E9E3D9] bg-white p-5 sm:p-6 space-y-4">
+            <div className="flex items-center justify-between border-b border-[#E9E3D9] pb-3">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#BE5103]">
+                1. Classification &amp; Format
+              </span>
+              <span className="text-[11px] text-[#70777D]">Required Metadata</span>
+            </div>
 
-          <div>
-            <label htmlFor="q-difficulty" className="block text-xs font-medium text-[#14283F]">
-              Difficulty Level
-            </label>
-            <select
-              id="q-difficulty"
-              value={difficulty}
-              onChange={(e) => setDifficulty(e.target.value)}
-              className="mt-1.5 w-full rounded-md border border-[#E5E9EF] bg-white px-3 py-2 text-xs text-[#14283F]"
-            >
-              <option value="Easy">Easy</option>
-              <option value="Medium">Medium</option>
-              <option value="Hard">Hard</option>
-            </select>
-          </div>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <label htmlFor="ed-sub" className="block text-xs font-semibold text-[#20262B]">
+                  Subject
+                </label>
+                <select
+                  id="ed-sub"
+                  value={subjectId}
+                  onChange={(e) => setSubjectId(e.target.value)}
+                  className="mt-1.5 w-full rounded-lg border border-[#E9E3D9] bg-[#FAF8F4] px-3 py-2 text-xs font-medium text-[#20262B] focus:border-[#BE5103] focus:bg-white focus:outline-none"
+                >
+                  {subjects.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.code} — {s.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-          <div className="grid grid-cols-2 gap-2">
+              <div>
+                <label htmlFor="ed-ses" className="block text-xs font-semibold text-[#20262B]">
+                  Practice Session
+                </label>
+                <select
+                  id="ed-ses"
+                  value={sessionId}
+                  onChange={(e) => setSessionId(e.target.value)}
+                  className="mt-1.5 w-full rounded-lg border border-[#E9E3D9] bg-[#FAF8F4] px-3 py-2 text-xs font-medium text-[#20262B] focus:border-[#BE5103] focus:bg-white focus:outline-none"
+                >
+                  {filteredSessions.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.code} — {s.title}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
             <div>
-              <label htmlFor="q-marks" className="block text-xs font-medium text-[#14283F]">
-                Marks
+              <span className="block text-xs font-semibold text-[#20262B] mb-2">
+                Question Type
+              </span>
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                {EDITOR_FORMATS.map((fmt) => (
+                  <button
+                    key={fmt}
+                    type="button"
+                    onClick={() => {
+                      setQuestionType(fmt);
+                      setCorrectAnswer('');
+                    }}
+                    className={`rounded-lg border px-3 py-2 text-xs font-semibold transition-all ${
+                      questionType === fmt
+                        ? 'border-[#BE5103] bg-[#FFF4D8] text-[#BE5103]'
+                        : 'border-[#E9E3D9] bg-white text-[#70777D] hover:text-[#20262B]'
+                    }`}
+                  >
+                    {fmt}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <div>
+                <label htmlFor="ed-diff" className="block text-xs font-semibold text-[#20262B]">
+                  Difficulty
+                </label>
+                <select
+                  id="ed-diff"
+                  value={difficulty}
+                  onChange={(e) => setDifficulty(e.target.value)}
+                  className="mt-1.5 w-full rounded-lg border border-[#E9E3D9] bg-[#FAF8F4] px-3 py-2 text-xs text-[#20262B]"
+                >
+                  <option value="Easy">Easy</option>
+                  <option value="Medium">Medium</option>
+                  <option value="Hard">Hard</option>
+                </select>
+              </div>
+              <div>
+                <label htmlFor="ed-marks" className="block text-xs font-semibold text-[#20262B]">
+                  Marks
+                </label>
+                <input
+                  id="ed-marks"
+                  type="number"
+                  min={1}
+                  max={25}
+                  value={marks}
+                  onChange={(e) => setMarks(e.target.value)}
+                  className="mt-1.5 w-full rounded-lg border border-[#E9E3D9] bg-white px-3 py-2 text-xs font-mono text-[#20262B]"
+                />
+              </div>
+              <div>
+                <label htmlFor="ed-time" className="block text-xs font-semibold text-[#20262B]">
+                  Time Limit (sec)
+                </label>
+                <input
+                  id="ed-time"
+                  type="number"
+                  min={30}
+                  step={15}
+                  value={timeLimitSec}
+                  onChange={(e) => setTimeLimitSec(e.target.value)}
+                  className="mt-1.5 w-full rounded-lg border border-[#E9E3D9] bg-white px-3 py-2 text-xs font-mono text-[#20262B]"
+                />
+              </div>
+            </div>
+          </section>
+
+          {/* Panel 2: Problem Statement & Format-Specific Answer Fields */}
+          <section className="rounded-2xl border border-[#E9E3D9] bg-white p-5 sm:p-6 space-y-4">
+            <div className="flex items-center justify-between border-b border-[#E9E3D9] pb-3">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#069494]">
+                2. Problem Statement &amp; Answer
+              </span>
+              <span className="text-[11px] font-semibold text-[#70777D]">{questionType}</span>
+            </div>
+
+            <div>
+              <label htmlFor="ed-title" className="block text-xs font-semibold text-[#20262B]">
+                Question Title
               </label>
               <input
-                id="q-marks"
-                type="number"
-                min={1}
-                max={20}
-                value={marks}
-                onChange={(e) => setMarks(e.target.value)}
-                className="mt-1.5 w-full rounded-md border border-[#E5E9EF] px-2.5 py-2 text-xs text-[#14283F]"
+                id="ed-title"
+                type="text"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder="Enter a clear, descriptive problem title"
+                className="mt-1.5 w-full rounded-lg border border-[#E9E3D9] bg-white px-3.5 py-2.5 text-sm text-[#20262B] focus:border-[#BE5103] focus:outline-none"
               />
             </div>
+
             <div>
-              <label htmlFor="q-time" className="block text-xs font-medium text-[#14283F]">
-                Time (s)
+              <label htmlFor="ed-desc" className="block text-xs font-semibold text-[#20262B]">
+                Question Description
+              </label>
+              <textarea
+                id="ed-desc"
+                rows={4}
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="Write the complete electrical circuit prompt, component values, and target variable..."
+                className="mt-1.5 w-full rounded-lg border border-[#E9E3D9] bg-white p-3.5 text-sm text-[#20262B] focus:border-[#BE5103] focus:outline-none"
+              />
+            </div>
+
+            {questionType === 'Multiple Choice' && (
+              <div className="space-y-3 rounded-xl border border-[#E9E3D9] bg-[#FAF8F4] p-4">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-[#20262B]">Answer Options</span>
+                  <button
+                    type="button"
+                    onClick={() => setOptions((prev) => [...prev, ''])}
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#069494] hover:underline"
+                  >
+                    <Plus className="h-3.5 w-3.5" /> Add Option
+                  </button>
+                </div>
+                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                  {options.map((opt, idx) => (
+                    <div key={idx} className="flex items-center gap-2">
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-[#E9E3D9] bg-white text-xs font-bold text-[#BE5103]">
+                        {String.fromCharCode(65 + idx)}
+                      </span>
+                      <input
+                        type="text"
+                        value={opt}
+                        onChange={(e) => {
+                          const next = [...options];
+                          next[idx] = e.target.value;
+                          setOptions(next);
+                        }}
+                        placeholder={`Choice ${String.fromCharCode(65 + idx)}`}
+                        className="w-full rounded-lg border border-[#E9E3D9] bg-white px-3 py-1.5 text-xs text-[#20262B]"
+                      />
+                    </div>
+                  ))}
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-[#20262B]">
+                    Correct Option
+                  </label>
+                  <select
+                    value={correctAnswer}
+                    onChange={(e) => setCorrectAnswer(e.target.value)}
+                    className="mt-1.5 w-full sm:w-72 rounded-lg border border-[#E9E3D9] bg-white px-3 py-2 text-xs text-[#20262B]"
+                  >
+                    <option value="">Select correct choice...</option>
+                    {options
+                      .map((o) => o.trim())
+                      .filter(Boolean)
+                      .map((o) => (
+                        <option key={o} value={o}>
+                          {o}
+                        </option>
+                      ))}
+                  </select>
+                </div>
+              </div>
+            )}
+
+            {questionType === 'Numerical' && (
+              <div className="grid grid-cols-1 gap-3 rounded-xl border border-[#E9E3D9] bg-[#FAF8F4] p-4 sm:grid-cols-3">
+                <div>
+                  <label className="block text-xs font-semibold text-[#20262B]">
+                    Expected Value
+                  </label>
+                  <input
+                    type="text"
+                    value={correctAnswer}
+                    onChange={(e) => setCorrectAnswer(e.target.value)}
+                    placeholder="e.g. 12.5"
+                    className="mt-1.5 w-full rounded-lg border border-[#E9E3D9] bg-white px-3 py-2 font-mono text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-[#20262B]">SI Unit</label>
+                  <input
+                    type="text"
+                    value={unit}
+                    onChange={(e) => setUnit(e.target.value)}
+                    placeholder="Ω, V, A, W, Hz"
+                    className="mt-1.5 w-full rounded-lg border border-[#E9E3D9] bg-white px-3 py-2 text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-[#20262B]">
+                    Tolerance (±)
+                  </label>
+                  <input
+                    type="text"
+                    value={tolerance}
+                    onChange={(e) => setTolerance(e.target.value)}
+                    className="mt-1.5 w-full rounded-lg border border-[#E9E3D9] bg-white px-3 py-2 font-mono text-xs"
+                  />
+                </div>
+              </div>
+            )}
+
+            {(questionType === 'Descriptive' || questionType === 'Diagram-Based') && (
+              <div className="rounded-xl border border-[#E9E3D9] bg-[#FAF8F4] p-4">
+                <label className="block text-xs font-semibold text-[#20262B]">
+                  Expected Answer / Key Evaluation Criteria
+                </label>
+                <textarea
+                  rows={2}
+                  value={correctAnswer}
+                  onChange={(e) => setCorrectAnswer(e.target.value)}
+                  placeholder="Specify expected final expression, theorem conclusion, or diagram interpretation..."
+                  className="mt-1.5 w-full rounded-lg border border-[#E9E3D9] bg-white p-3 text-xs text-[#20262B]"
+                />
+              </div>
+            )}
+          </section>
+
+          {/* Panel 3: Formula, Explanation & Step-by-Step Solution */}
+          <section className="rounded-2xl border border-[#E9E3D9] bg-white p-5 sm:p-6 space-y-4">
+            <div className="border-b border-[#E9E3D9] pb-3">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#B7410E]">
+                3. Formula, Explanation &amp; Solution
+              </span>
+            </div>
+
+            <div>
+              <label htmlFor="ed-formula" className="block text-xs font-semibold text-[#20262B]">
+                Core Formula Reference
               </label>
               <input
-                id="q-time"
-                type="number"
-                min={30}
-                step={15}
-                value={timeLimitSec}
-                onChange={(e) => setTimeLimitSec(e.target.value)}
-                className="mt-1.5 w-full rounded-md border border-[#E5E9EF] px-2.5 py-2 text-xs text-[#14283F]"
+                id="ed-formula"
+                type="text"
+                value={formula}
+                onChange={(e) => setFormula(e.target.value)}
+                placeholder="e.g. V_th = V_oc,  R_th = V_oc / I_sc"
+                className="mt-1.5 w-full rounded-lg border border-[#E9E3D9] bg-white px-3 py-2 font-mono text-xs text-[#20262B]"
               />
             </div>
-          </div>
-        </div>
 
-        {/* Title & Prompt */}
-        <div className="space-y-4">
-          <div>
-            <label htmlFor="q-title" className="block text-xs font-medium text-[#14283F]">
-              Question Title
-            </label>
-            <input
-              id="q-title"
-              type="text"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder="Enter concise question title"
-              className="mt-1.5 w-full rounded-md border border-[#E5E9EF] px-3 py-2 text-sm text-[#14283F] focus:border-[#16866A] focus:outline-none"
-            />
-          </div>
-
-          <div>
-            <label htmlFor="q-desc" className="block text-xs font-medium text-[#14283F]">
-              Question Description / Problem Statement
-            </label>
-            <textarea
-              id="q-desc"
-              rows={3}
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="Enter the problem statement..."
-              className="mt-1.5 w-full rounded-md border border-[#E5E9EF] p-3 text-sm text-[#14283F] focus:border-[#16866A] focus:outline-none"
-            />
-          </div>
-        </div>
-
-        {/* Circuit Diagram / Image Upload */}
-        <div className="rounded-md border border-[#E5E9EF] bg-[#F7F8FA] p-4 space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2 text-xs font-semibold text-[#14283F]">
-              <ImagePlus className="h-4 w-4 text-[#16866A]" />
-              <span>Circuit Diagram / Image Upload (Optional)</span>
+            <div>
+              <label htmlFor="ed-expl" className="block text-xs font-semibold text-[#20262B]">
+                Conceptual Explanation
+              </label>
+              <textarea
+                id="ed-expl"
+                rows={2}
+                value={explanation}
+                onChange={(e) => setExplanation(e.target.value)}
+                placeholder="Summarize the circuit theorem or physical principle applied..."
+                className="mt-1.5 w-full rounded-lg border border-[#E9E3D9] bg-white p-3 text-xs text-[#20262B]"
+              />
             </div>
-            <label className="inline-flex cursor-pointer items-center gap-1.5 rounded border border-[#E5E9EF] bg-white px-2.5 py-1.5 text-xs font-medium text-[#14283F] hover:border-[#16866A]">
-              <Upload className="h-3.5 w-3.5" />
-              <span>Upload Image</span>
+
+            <div>
+              <label htmlFor="ed-sol" className="block text-xs font-semibold text-[#20262B]">
+                Step-by-Step Solution
+              </label>
+              <textarea
+                id="ed-sol"
+                rows={4}
+                value={solution}
+                onChange={(e) => setSolution(e.target.value)}
+                placeholder="Detail each analytical step cleanly for student review..."
+                className="mt-1.5 w-full rounded-lg border border-[#E9E3D9] bg-white p-3 text-xs text-[#20262B]"
+              />
+            </div>
+          </section>
+        </div>
+
+        {/* Right Rail: Media Uploads & Publish Controls */}
+        <aside className="lg:col-span-4 space-y-5">
+          <div className="rounded-2xl border border-[#E9E3D9] bg-white p-5 space-y-4">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#20262B]">
+              <Cpu className="h-4 w-4 text-[#BE5103]" />
+              <span>Circuit Image Upload</span>
+            </div>
+
+            <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-[#E9E3D9] bg-[#FAF8F4] px-4 py-6 text-center transition-colors hover:border-[#BE5103]">
+              <ImagePlus className="h-6 w-6 text-[#BE5103]" />
+              <span className="mt-2 text-xs font-semibold text-[#20262B]">
+                {imageName || 'Select Circuit Diagram Image'}
+              </span>
+              <span className="mt-0.5 text-[11px] text-[#70777D]">PNG, JPG, or SVG schematic</span>
               <input
                 type="file"
                 accept="image/*"
-                onChange={handleImageUpload}
+                onChange={handleImagePick}
                 className="sr-only"
               />
             </label>
-          </div>
 
-          {diagramUrl && (
-            <div className="relative rounded border border-[#E5E9EF] bg-white p-3">
-              <img
-                src={diagramUrl}
-                alt="Uploaded diagram preview"
-                className="mx-auto max-h-48 object-contain"
-              />
-              <button
-                type="button"
-                onClick={() => setDiagramUrl('')}
-                className="mt-2 inline-flex items-center gap-1 text-[11px] font-medium text-red-700 hover:underline"
-              >
-                <Trash2 className="h-3 w-3" />
-                Remove diagram
-              </button>
-            </div>
-          )}
-        </div>
-
-        {/* Dynamic Answer Fields */}
-        <div className="border-t border-[#E5E9EF] pt-5 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-[#687586]">
-              Answer Configuration ({type})
-            </h3>
-            {type === 'Circuit Diagram' && (
-              <div className="inline-flex rounded border border-[#E5E9EF] bg-[#F7F8FA] p-0.5 text-xs">
+            {imagePreview && (
+              <div className="rounded-xl border border-[#E9E3D9] bg-[#FAF8F4] p-3">
+                <img
+                  src={imagePreview}
+                  alt="Circuit schematic preview"
+                  className="mx-auto max-h-40 object-contain"
+                />
                 <button
                   type="button"
-                  onClick={() => setDiagramAnswerMode('mcq')}
-                  className={`rounded px-2.5 py-1 font-medium ${
-                    diagramAnswerMode === 'mcq' ? 'bg-[#14283F] text-white' : 'text-[#687586]'
-                  }`}
+                  onClick={() => {
+                    setImagePreview('');
+                    setImageName('');
+                  }}
+                  className="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-[#B7410E] hover:underline"
                 >
-                  MCQ Options
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setDiagramAnswerMode('numerical')}
-                  className={`rounded px-2.5 py-1 font-medium ${
-                    diagramAnswerMode === 'numerical'
-                      ? 'bg-[#14283F] text-white'
-                      : 'text-[#687586]'
-                  }`}
-                >
-                  Numerical Value
+                  <Trash2 className="h-3 w-3" /> Remove image
                 </button>
               </div>
             )}
           </div>
 
-          {usesMcqOptions && (
-            <div className="space-y-3">
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                {options.map((opt, idx) => (
-                  <div key={idx} className="flex items-center gap-2">
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded border border-[#E5E9EF] bg-[#F7F8FA] text-xs font-semibold text-[#14283F]">
-                      {String.fromCharCode(65 + idx)}
-                    </span>
-                    <input
-                      type="text"
-                      value={opt}
-                      onChange={(e) => {
-                        const next = [...options];
-                        next[idx] = e.target.value;
-                        setOptions(next);
-                      }}
-                      placeholder={`Option ${String.fromCharCode(65 + idx)}`}
-                      className="w-full rounded-md border border-[#E5E9EF] px-3 py-1.5 text-xs text-[#14283F]"
-                    />
-                  </div>
-                ))}
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-[#14283F]">
-                  Correct Answer Option
-                </label>
-                <select
-                  value={correctAnswer}
-                  onChange={(e) => setCorrectAnswer(e.target.value)}
-                  className="mt-1.5 w-full sm:w-80 rounded-md border border-[#E5E9EF] bg-white px-3 py-2 text-xs text-[#14283F]"
-                >
-                  <option value="">Select the correct option...</option>
-                  {options
-                    .map((o) => o.trim())
-                    .filter(Boolean)
-                    .map((o) => (
-                      <option key={o} value={o}>
-                        {o}
-                      </option>
-                    ))}
-                </select>
-              </div>
+          <div className="rounded-2xl border border-[#E9E3D9] bg-white p-5 space-y-4">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#20262B]">
+              <FileText className="h-4 w-4 text-[#069494]" />
+              <span>Reference PDF Upload</span>
             </div>
-          )}
 
-          {usesNumerical && (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-              <div>
-                <label className="block text-xs font-medium text-[#14283F]">
-                  Correct Numerical Answer
-                </label>
-                <input
-                  type="text"
-                  value={correctAnswer}
-                  onChange={(e) => setCorrectAnswer(e.target.value)}
-                  placeholder="Enter value"
-                  className="mt-1.5 w-full rounded-md border border-[#E5E9EF] px-3 py-2 font-mono text-xs text-[#14283F]"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-[#14283F]">
-                  Engineering Unit
-                </label>
-                <input
-                  type="text"
-                  value={unit}
-                  onChange={(e) => setUnit(e.target.value)}
-                  placeholder="Ω, A, V, W, Hz, ms"
-                  className="mt-1.5 w-full rounded-md border border-[#E5E9EF] px-3 py-2 text-xs text-[#14283F]"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-[#14283F]">
-                  Allowed Tolerance (±)
-                </label>
-                <input
-                  type="number"
-                  step="0.01"
-                  value={tolerance}
-                  onChange={(e) => setTolerance(e.target.value)}
-                  className="mt-1.5 w-full rounded-md border border-[#E5E9EF] px-3 py-2 font-mono text-xs text-[#14283F]"
-                />
-              </div>
-            </div>
-          )}
-
-          {type === 'Short Answer' && (
-            <div>
-              <label className="block text-xs font-medium text-[#14283F]">
-                Model Short Answer / Key Evaluation Points
-              </label>
-              <textarea
-                rows={2}
-                value={correctAnswer}
-                onChange={(e) => setCorrectAnswer(e.target.value)}
-                placeholder="Enter key concepts expected..."
-                className="mt-1.5 w-full rounded-md border border-[#E5E9EF] p-3 text-xs text-[#14283F]"
+            <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-[#E9E3D9] bg-[#FAF8F4] px-4 py-5 text-center transition-colors hover:border-[#069494]">
+              <Upload className="h-5 w-5 text-[#069494]" />
+              <span className="mt-2 text-xs font-semibold text-[#20262B]">
+                {pdfName || 'Attach Solution / Lab PDF'}
+              </span>
+              <span className="mt-0.5 text-[11px] text-[#70777D]">Optional PDF handout</span>
+              <input
+                type="file"
+                accept=".pdf"
+                onChange={handlePdfPick}
+                className="sr-only"
               />
-            </div>
-          )}
-        </div>
-
-        {/* Explanation & Step-by-Step Solution */}
-        <div className="border-t border-[#E5E9EF] pt-5 space-y-4">
-          <div>
-            <label className="block text-xs font-medium text-[#14283F]">
-              Summary Explanation
             </label>
-            <textarea
-              rows={2}
-              value={explanation}
-              onChange={(e) => setExplanation(e.target.value)}
-              placeholder="Concise explanation shown after answer check..."
-              className="mt-1.5 w-full rounded-md border border-[#E5E9EF] p-3 text-xs text-[#14283F]"
-            />
           </div>
 
-          <div>
-            <div className="flex items-center justify-between">
-              <label className="block text-xs font-medium text-[#14283F]">
-                Step-by-Step Solution
-              </label>
-              <button
-                type="button"
-                onClick={() => setSolutionSteps((s) => [...s, ''])}
-                className="inline-flex items-center gap-1 text-xs font-medium text-[#16866A] hover:underline"
-              >
-                <Plus className="h-3.5 w-3.5" /> Add Step
-              </button>
-            </div>
-            <div className="mt-2 space-y-2">
-              {solutionSteps.map((step, idx) => (
-                <div key={idx} className="flex items-center gap-2">
-                  <span className="w-12 text-[11px] font-medium text-[#687586]">
-                    Step {idx + 1}
-                  </span>
-                  <input
-                    type="text"
-                    value={step}
-                    onChange={(e) => {
-                      const next = [...solutionSteps];
-                      next[idx] = e.target.value;
-                      setSolutionSteps(next);
-                    }}
-                    placeholder="Write derivation step..."
-                    className="w-full rounded-md border border-[#E5E9EF] px-3 py-1.5 text-xs text-[#14283F]"
-                  />
-                  {solutionSteps.length > 1 && (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setSolutionSteps((prev) => prev.filter((_, i) => i !== idx))
-                      }
-                      className="p-1 text-[#687586] hover:text-red-700"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
-                  )}
-                </div>
-              ))}
-            </div>
+          <div className="rounded-2xl border border-[#E9E3D9] bg-white p-5 space-y-3">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-[#70777D]">
+              Authoring Actions
+            </h3>
+            <button
+              type="button"
+              onClick={() => validateAndRequestConfirm('draft')}
+              className="flex w-full items-center justify-center gap-2 rounded-lg border border-[#E9E3D9] bg-[#FAF8F4] py-2.5 text-xs font-semibold text-[#20262B] hover:border-[#20262B]"
+            >
+              <Save className="h-3.5 w-3.5" />
+              Save Draft
+            </button>
+            <button
+              type="button"
+              onClick={() => validateAndRequestConfirm('published')}
+              className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#BE5103] py-2.5 text-xs font-semibold text-white hover:bg-[#B7410E]"
+            >
+              <CheckCircle2 className="h-3.5 w-3.5" />
+              Publish Question
+            </button>
           </div>
-        </div>
-
-        {/* Save Draft vs Publish Actions */}
-        <div className="flex flex-wrap items-center justify-end gap-3 border-t border-[#E5E9EF] pt-4">
-          <button
-            type="button"
-            onClick={() => handleSave('draft')}
-            className="inline-flex items-center gap-1.5 rounded-md border border-[#E5E9EF] bg-white px-4 py-2 text-xs font-medium text-[#14283F] hover:bg-[#F7F8FA]"
-          >
-            <Save className="h-3.5 w-3.5" />
-            Save as Draft
-          </button>
-          <button
-            type="button"
-            onClick={() => handleSave('published')}
-            className="inline-flex items-center gap-1.5 rounded-md bg-[#16866A] px-4 py-2 text-xs font-medium text-white hover:bg-[#126D56]"
-          >
-            <CheckCircle2 className="h-3.5 w-3.5" />
-            Publish Question
-          </button>
-        </div>
+        </aside>
       </div>
+
+      <ConfirmDialog
+        open={Boolean(confirmAction)}
+        title={
+          confirmAction === 'published' ? 'Confirm Publish Request' : 'Confirm Save Draft'
+        }
+        message={`Validate and prepare this ${questionType} question for ${
+          confirmAction === 'published' ? 'publishing' : 'draft storage'
+        } via the FastAPI backend?`}
+        confirmLabel={confirmAction === 'published' ? 'Proceed to Publish' : 'Save Draft'}
+        onCancel={() => setConfirmAction(null)}
+        onConfirm={executeApiSubmission}
+      />
     </div>
   );
 }

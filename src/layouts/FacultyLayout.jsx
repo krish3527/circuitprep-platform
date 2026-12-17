@@ -2,48 +2,53 @@ import React from 'react';
 import {
   BarChart3,
   BookOpen,
+  Calculator,
+  CheckCircle2,
   ClipboardList,
+  Cpu,
   Database,
-  FolderOpen,
+  FileEdit,
+  FilePlus2,
+  FolderUp,
+  HelpCircle,
   Layers,
   LayoutDashboard,
-  ListChecks,
   PlusCircle,
   User,
 } from 'lucide-react';
 import { PortalShell } from './PortalShell';
-import { usePlatform } from '../context/PlatformContext';
 
 export function FacultyLayout() {
-  const { questions } = usePlatform();
-  const draftCount = questions.filter((q) => q.status === 'draft').length;
-
   const navSections = [
     {
-      label: 'Course Structure',
+      label: 'Course Management',
       items: [
-        { to: '/faculty', label: 'Overview', icon: LayoutDashboard, end: true },
-        { to: '/faculty/subjects', label: 'My Subjects', icon: BookOpen },
-        { to: '/faculty/sessions', label: 'Practice Sessions', icon: Layers },
-        { to: '/faculty/activities', label: 'Manage Activities', icon: ListChecks },
+        { to: '/faculty', label: 'Faculty Overview', icon: LayoutDashboard, end: true },
+        { to: '/faculty/subjects', label: 'Manage Subjects', icon: BookOpen },
+        { to: '/faculty/sessions', label: 'Manage Practice Sessions', icon: Layers },
       ],
     },
     {
-      label: 'Questions & Content',
+      label: 'Content Authoring',
       items: [
-        {
-          to: '/faculty/questions',
-          label: 'Question Bank',
-          icon: Database,
-          badge: draftCount > 0 ? draftCount : undefined,
-        },
-        { to: '/faculty/questions/new', label: 'Add Questions', icon: PlusCircle },
+        { to: '/faculty/questions', label: 'Question Bank', icon: Database },
+        { to: '/faculty/questions/new', label: 'Add New Question', icon: PlusCircle },
+        { to: '/faculty/numericals', label: 'Numerical Problems', icon: Calculator },
+        { to: '/faculty/materials', label: 'Upload Study Materials', icon: FolderUp },
+        { to: '/faculty/diagrams', label: 'Upload Circuit Diagrams', icon: Cpu },
+      ],
+    },
+    {
+      label: 'Quizzes & Status',
+      items: [
+        { to: '/faculty/quizzes', label: 'Manage Quizzes', icon: HelpCircle },
         { to: '/faculty/assessments', label: 'Assessments', icon: ClipboardList },
-        { to: '/faculty/resources', label: 'Learning Resources', icon: FolderOpen },
+        { to: '/faculty/published', label: 'Published Content', icon: CheckCircle2 },
+        { to: '/faculty/drafts', label: 'Draft Content', icon: FileEdit },
       ],
     },
     {
-      label: 'Analytics & Profile',
+      label: 'Insights & Profile',
       items: [
         { to: '/faculty/performance', label: 'Student Performance', icon: BarChart3 },
         { to: '/faculty/profile', label: 'Profile', icon: User },
@@ -51,5 +56,5 @@ export function FacultyLayout() {
     },
   ];
 
-  return <PortalShell portalLabel="Faculty Portal" navSections={navSections} />;
+  return <PortalShell portalLabel="Faculty Portal" navSections={navSections} accent="teal" />;
 }

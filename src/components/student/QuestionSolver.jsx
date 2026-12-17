@@ -56,7 +56,7 @@ export function QuestionSolver({
   durationMinutes = null,
   onComplete,
 }) {
-  const { studentProgress, toggleBookmark, recordPracticeAttempt } = usePlatform();
+  const { studentProgress } = usePlatform();
   const [mode, setMode] = useState(initialMode); // 'Practice' | 'Test'
   const [currentIndex, setCurrentIndex] = useState(0);
   const [answers, setAnswers] = useState({});
@@ -65,7 +65,7 @@ export function QuestionSolver({
   const [submittedResult, setSubmittedResult] = useState(null);
   const [showReview, setShowReview] = useState(false);
 
-  const bookmarkedIds = studentProgress.bookmarkedQuestionIds || [];
+  const bookmarkedIds = studentProgress?.bookmarkedQuestionIds || [];
 
   useEffect(() => {
     setCurrentIndex(0);
@@ -133,18 +133,6 @@ export function QuestionSolver({
     const incorrect = total - correct;
     const accuracy = total > 0 ? Math.round((correct / total) * 100) : 0;
 
-    recordPracticeAttempt({
-      title,
-      activityId,
-      mode,
-      score,
-      maxScore,
-      correct,
-      total,
-      timeTakenSec: elapsedSec,
-      questionIds: questions.map((q) => q.id),
-    });
-
     const resultPayload = {
       score,
       maxScore,
@@ -173,19 +161,19 @@ export function QuestionSolver({
   if (submittedResult) {
     return (
       <div className="space-y-6">
-        <div className="rounded-lg border border-[#E5E9EF] bg-white p-6">
-          <div className="flex flex-col gap-4 border-b border-[#E5E9EF] pb-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="rounded-lg border border-[#E9E3D9] bg-white p-6">
+          <div className="flex flex-col gap-4 border-b border-[#E9E3D9] pb-5 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <span className="inline-block rounded border border-[#16866A]/25 bg-[#EEF7F4] px-2.5 py-0.5 text-xs font-semibold text-[#126D56]">
+              <span className="inline-block rounded border border-[#BE5103]/25 bg-[#FFF4D8] px-2.5 py-0.5 text-xs font-semibold text-[#B7410E]">
                 {mode} Submission Complete
               </span>
-              <h3 className="mt-2 text-lg font-semibold text-[#14283F]">{title}</h3>
+              <h3 className="mt-2 text-lg font-semibold text-[#20262B]">{title}</h3>
             </div>
             <div className="flex flex-wrap gap-2.5">
               <button
                 type="button"
                 onClick={() => setShowReview((v) => !v)}
-                className="inline-flex items-center gap-1.5 rounded-md border border-[#E5E9EF] bg-white px-3.5 py-2 text-xs font-medium text-[#14283F] hover:bg-[#F7F8FA]"
+                className="inline-flex items-center gap-1.5 rounded-md border border-[#E9E3D9] bg-white px-3.5 py-2 text-xs font-medium text-[#20262B] hover:bg-[#FAF8F4]"
               >
                 <Eye className="h-3.5 w-3.5" />
                 {showReview ? 'Hide Answer Review' : 'Review Answers'}
@@ -193,7 +181,7 @@ export function QuestionSolver({
               <button
                 type="button"
                 onClick={handleRestart}
-                className="inline-flex items-center gap-1.5 rounded-md bg-[#16866A] px-3.5 py-2 text-xs font-medium text-white hover:bg-[#126D56]"
+                className="inline-flex items-center gap-1.5 rounded-md bg-[#BE5103] px-3.5 py-2 text-xs font-medium text-white hover:bg-[#B7410E]"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 Practice Again
@@ -202,33 +190,33 @@ export function QuestionSolver({
           </div>
 
           <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-5">
-            <div className="rounded-md border border-[#E5E9EF] bg-[#F7F8FA] p-3.5">
-              <div className="text-[11px] font-medium text-[#687586]">Score</div>
-              <div className="mt-1 text-xl font-bold text-[#14283F] tabular-nums">
+            <div className="rounded-md border border-[#E9E3D9] bg-[#FAF8F4] p-3.5">
+              <div className="text-[11px] font-medium text-[#70777D]">Score</div>
+              <div className="mt-1 text-xl font-bold text-[#20262B] tabular-nums">
                 {submittedResult.score} / {submittedResult.maxScore}
               </div>
             </div>
-            <div className="rounded-md border border-[#E5E9EF] bg-[#EEF7F4] p-3.5">
-              <div className="text-[11px] font-medium text-[#126D56]">Correct Answers</div>
-              <div className="mt-1 text-xl font-bold text-[#126D56] tabular-nums">
+            <div className="rounded-md border border-[#E9E3D9] bg-[#FFF4D8] p-3.5">
+              <div className="text-[11px] font-medium text-[#B7410E]">Correct Answers</div>
+              <div className="mt-1 text-xl font-bold text-[#B7410E] tabular-nums">
                 {submittedResult.correct}
               </div>
             </div>
-            <div className="rounded-md border border-[#E5E9EF] bg-[#F7F8FA] p-3.5">
-              <div className="text-[11px] font-medium text-[#687586]">Incorrect Answers</div>
-              <div className="mt-1 text-xl font-bold text-[#14283F] tabular-nums">
+            <div className="rounded-md border border-[#E9E3D9] bg-[#FAF8F4] p-3.5">
+              <div className="text-[11px] font-medium text-[#70777D]">Incorrect Answers</div>
+              <div className="mt-1 text-xl font-bold text-[#20262B] tabular-nums">
                 {submittedResult.incorrect}
               </div>
             </div>
-            <div className="rounded-md border border-[#E5E9EF] bg-[#F7F8FA] p-3.5">
-              <div className="text-[11px] font-medium text-[#687586]">Accuracy</div>
-              <div className="mt-1 text-xl font-bold text-[#14283F] tabular-nums">
+            <div className="rounded-md border border-[#E9E3D9] bg-[#FAF8F4] p-3.5">
+              <div className="text-[11px] font-medium text-[#70777D]">Accuracy</div>
+              <div className="mt-1 text-xl font-bold text-[#20262B] tabular-nums">
                 {submittedResult.accuracy}%
               </div>
             </div>
-            <div className="rounded-md border border-[#E5E9EF] bg-[#F7F8FA] p-3.5 col-span-2 sm:col-span-1">
-              <div className="text-[11px] font-medium text-[#687586]">Time Taken</div>
-              <div className="mt-1 text-xl font-bold text-[#14283F] tabular-nums">
+            <div className="rounded-md border border-[#E9E3D9] bg-[#FAF8F4] p-3.5 col-span-2 sm:col-span-1">
+              <div className="text-[11px] font-medium text-[#70777D]">Time Taken</div>
+              <div className="mt-1 text-xl font-bold text-[#20262B] tabular-nums">
                 {formatDuration(submittedResult.timeTakenSec)}
               </div>
             </div>
@@ -240,17 +228,17 @@ export function QuestionSolver({
             {submittedResult.breakdown.map((item, idx) => (
               <div
                 key={item.question.id}
-                className="rounded-lg border border-[#E5E9EF] bg-white p-5"
+                className="rounded-lg border border-[#E9E3D9] bg-white p-5"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-xs font-semibold text-[#24364B]">
+                    <span className="font-mono text-xs font-semibold text-[#20262B]">
                       Q{idx + 1} · {item.question.id}
                     </span>
                     <StatusBadge label={item.question.type} />
                   </div>
                   {item.isCorrect ? (
-                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#126D56]">
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#B7410E]">
                       <CheckCircle2 className="h-4 w-4" /> Correct
                     </span>
                   ) : (
@@ -260,28 +248,28 @@ export function QuestionSolver({
                   )}
                 </div>
 
-                <p className="mt-2.5 text-sm font-medium text-[#14283F]">
+                <p className="mt-2.5 text-sm font-medium text-[#20262B]">
                   {item.question.description}
                 </p>
 
                 <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 text-xs">
-                  <div className="rounded border border-[#E5E9EF] bg-[#F7F8FA] px-3 py-2">
-                    <span className="text-[#687586]">Your Response: </span>
-                    <span className="font-semibold text-[#14283F]">
+                  <div className="rounded border border-[#E9E3D9] bg-[#FAF8F4] px-3 py-2">
+                    <span className="text-[#70777D]">Your Response: </span>
+                    <span className="font-semibold text-[#20262B]">
                       {item.userAnswer ? `${item.userAnswer} ${item.question.unit || ''}` : 'Not answered'}
                     </span>
                   </div>
-                  <div className="rounded border border-[#16866A]/25 bg-[#EEF7F4] px-3 py-2">
-                    <span className="text-[#126D56]">Expected Answer: </span>
-                    <span className="font-semibold text-[#126D56]">
+                  <div className="rounded border border-[#BE5103]/25 bg-[#FFF4D8] px-3 py-2">
+                    <span className="text-[#B7410E]">Expected Answer: </span>
+                    <span className="font-semibold text-[#B7410E]">
                       {item.question.correctAnswer} {item.question.unit || ''}
                     </span>
                   </div>
                 </div>
 
                 {item.question.explanation && (
-                  <div className="mt-3 rounded border border-[#E5E9EF] bg-[#F7F8FA] p-3 text-xs text-[#24364B]">
-                    <span className="font-semibold text-[#14283F]">Solution Note: </span>
+                  <div className="mt-3 rounded border border-[#E9E3D9] bg-[#FAF8F4] p-3 text-xs text-[#20262B]">
+                    <span className="font-semibold text-[#20262B]">Solution Note: </span>
                     {item.question.explanation}
                   </div>
                 )}
@@ -305,10 +293,10 @@ export function QuestionSolver({
   return (
     <div className="space-y-4">
       {/* Top Mode & Progress Bar */}
-      <div className="flex flex-col gap-3 rounded-lg border border-[#E5E9EF] bg-white p-3.5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 rounded-lg border border-[#E9E3D9] bg-white p-3.5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-2">
-          <span className="text-xs font-medium text-[#687586]">Mode:</span>
-          <div className="inline-flex rounded-md border border-[#E5E9EF] bg-[#F7F8FA] p-0.5">
+          <span className="text-xs font-medium text-[#70777D]">Mode:</span>
+          <div className="inline-flex rounded-md border border-[#E9E3D9] bg-[#FAF8F4] p-0.5">
             {['Practice', 'Test'].map((m) => (
               <button
                 key={m}
@@ -316,8 +304,8 @@ export function QuestionSolver({
                 onClick={() => setMode(m)}
                 className={`rounded px-3 py-1 text-xs font-medium transition-colors ${
                   mode === m
-                    ? 'bg-[#14283F] text-white'
-                    : 'text-[#687586] hover:text-[#14283F]'
+                    ? 'bg-[#20262B] text-white'
+                    : 'text-[#70777D] hover:text-[#20262B]'
                 }`}
               >
                 {m} Mode
@@ -326,15 +314,15 @@ export function QuestionSolver({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-4 text-xs text-[#24364B] tabular-nums">
+        <div className="flex flex-wrap items-center gap-4 text-xs text-[#20262B] tabular-nums">
           <span>
             Question <strong>{currentIndex + 1}</strong> of <strong>{questions.length}</strong>
           </span>
           <span>
             Answered: <strong>{answeredCount}</strong>/{questions.length}
           </span>
-          <span className="inline-flex items-center gap-1 rounded border border-[#E5E9EF] bg-[#F7F8FA] px-2.5 py-1 font-mono font-medium">
-            <Clock className="h-3.5 w-3.5 text-[#16866A]" />
+          <span className="inline-flex items-center gap-1 rounded border border-[#E9E3D9] bg-[#FAF8F4] px-2.5 py-1 font-mono font-medium">
+            <Clock className="h-3.5 w-3.5 text-[#BE5103]" />
             {remainingSec !== null ? `Left ${formatDuration(remainingSec)}` : formatDuration(elapsedSec)}
           </span>
         </div>
@@ -352,10 +340,10 @@ export function QuestionSolver({
               onClick={() => setCurrentIndex(idx)}
               className={`h-7 min-w-[28px] rounded border px-2 text-xs font-medium tabular-nums transition-colors ${
                 isCurrent
-                  ? 'border-[#14283F] bg-[#14283F] text-white'
+                  ? 'border-[#20262B] bg-[#20262B] text-white'
                   : isAnswered
-                  ? 'border-[#16866A]/40 bg-[#EEF7F4] text-[#126D56]'
-                  : 'border-[#E5E9EF] bg-white text-[#687586] hover:text-[#14283F]'
+                  ? 'border-[#BE5103]/40 bg-[#FFF4D8] text-[#B7410E]'
+                  : 'border-[#E9E3D9] bg-white text-[#70777D] hover:text-[#20262B]'
               }`}
             >
               {idx + 1}
@@ -365,41 +353,38 @@ export function QuestionSolver({
       </div>
 
       {/* Question Card */}
-      <div className="rounded-lg border border-[#E5E9EF] bg-white p-5 sm:p-6">
-        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#E5E9EF] pb-3.5">
+      <div className="rounded-lg border border-[#E9E3D9] bg-white p-5 sm:p-6">
+        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#E9E3D9] pb-3.5">
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-mono text-xs font-semibold text-[#16866A]">
+              <span className="font-mono text-xs font-semibold text-[#BE5103]">
                 {currentQuestion.id}
               </span>
               <StatusBadge label={currentQuestion.type} />
               <StatusBadge label={currentQuestion.difficulty} />
-              <span className="text-xs text-[#687586] tabular-nums">
+              <span className="text-xs text-[#70777D] tabular-nums">
                 {currentQuestion.marks || 2} Marks
               </span>
             </div>
-            <h3 className="text-base font-semibold text-[#14283F]">{currentQuestion.title}</h3>
+            <h3 className="text-base font-semibold text-[#20262B]">{currentQuestion.title}</h3>
           </div>
 
           <button
             type="button"
-            onClick={() => toggleBookmark(currentQuestion.id)}
-            className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors ${
-              isBookmarked
-                ? 'border-[#16866A] bg-[#EEF7F4] text-[#126D56]'
-                : 'border-[#E5E9EF] bg-white text-[#687586] hover:text-[#14283F]'
-            }`}
+            onClick={() => {}}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#E9E3D9] bg-[#FAF8F4] px-2.5 py-1.5 text-xs font-medium text-[#70777D] hover:text-[#BE5103]"
+            title="Bookmarking available once connected to backend"
           >
             <Bookmark className={`h-3.5 w-3.5 ${isBookmarked ? 'fill-current' : ''}`} />
-            {isBookmarked ? 'Bookmarked' : 'Bookmark'}
+            <span>Bookmark</span>
           </button>
         </div>
 
-        <p className="mt-4 text-sm text-[#24364B] leading-relaxed">{currentQuestion.description}</p>
+        <p className="mt-4 text-sm text-[#20262B] leading-relaxed">{currentQuestion.description}</p>
 
         {/* Circuit Diagram Display */}
         {currentQuestion.diagramUrl && (
-          <div className="mt-4 overflow-hidden rounded-md border border-[#E5E9EF] bg-[#F7F8FA] p-3">
+          <div className="mt-4 overflow-hidden rounded-md border border-[#E9E3D9] bg-[#FAF8F4] p-3">
             <img
               src={currentQuestion.diagramUrl}
               alt={`Circuit diagram for ${currentQuestion.title}`}
@@ -420,8 +405,8 @@ export function QuestionSolver({
                     key={opt}
                     className={`flex cursor-pointer items-center gap-3 rounded-md border px-4 py-3 text-sm transition-colors ${
                       selected
-                        ? 'border-[#16866A] bg-[#EEF7F4] text-[#14283F] font-medium'
-                        : 'border-[#E5E9EF] bg-white text-[#24364B] hover:bg-[#F7F8FA]'
+                        ? 'border-[#BE5103] bg-[#FFF4D8] text-[#20262B] font-medium'
+                        : 'border-[#E9E3D9] bg-white text-[#20262B] hover:bg-[#FAF8F4]'
                     }`}
                   >
                     <input
@@ -435,8 +420,8 @@ export function QuestionSolver({
                     <span
                       className={`flex h-6 w-6 shrink-0 items-center justify-center rounded border text-xs font-semibold ${
                         selected
-                          ? 'border-[#16866A] bg-[#16866A] text-white'
-                          : 'border-[#E5E9EF] bg-[#F7F8FA] text-[#687586]'
+                          ? 'border-[#BE5103] bg-[#BE5103] text-white'
+                          : 'border-[#E9E3D9] bg-[#FAF8F4] text-[#70777D]'
                       }`}
                     >
                       {letter}
@@ -448,7 +433,7 @@ export function QuestionSolver({
             </div>
           ) : currentQuestion.type === 'Short Answer' ? (
             <div>
-              <label className="block text-xs font-medium text-[#687586] mb-1.5">
+              <label className="block text-xs font-medium text-[#70777D] mb-1.5">
                 Your Concise Engineering Explanation
               </label>
               <textarea
@@ -456,30 +441,30 @@ export function QuestionSolver({
                 value={userAns}
                 onChange={(e) => handleAnswerChange(currentQuestion.id, e.target.value)}
                 placeholder="Write your concise derivation or explanation..."
-                className="w-full rounded-md border border-[#E5E9EF] bg-white p-3 text-sm text-[#14283F] focus:border-[#16866A] focus:outline-none focus:ring-2 focus:ring-[#16866A]/15"
+                className="w-full rounded-md border border-[#E9E3D9] bg-white p-3 text-sm text-[#20262B] focus:border-[#BE5103] focus:outline-none focus:ring-2 focus:ring-[#BE5103]/15"
               />
             </div>
           ) : (
             <div className="max-w-sm">
-              <label className="block text-xs font-medium text-[#687586] mb-1.5">
+              <label className="block text-xs font-medium text-[#70777D] mb-1.5">
                 Enter Numerical Value
               </label>
-              <div className="flex items-center overflow-hidden rounded-md border border-[#E5E9EF] bg-white focus-within:border-[#16866A] focus-within:ring-2 focus-within:ring-[#16866A]/15">
+              <div className="flex items-center overflow-hidden rounded-md border border-[#E9E3D9] bg-white focus-within:border-[#BE5103] focus-within:ring-2 focus-within:ring-[#BE5103]/15">
                 <input
                   type="text"
                   inputMode="decimal"
                   value={userAns}
                   onChange={(e) => handleAnswerChange(currentQuestion.id, e.target.value)}
                   placeholder="e.g. 12.5"
-                  className="w-full px-3.5 py-2.5 text-sm font-mono text-[#14283F] focus:outline-none"
+                  className="w-full px-3.5 py-2.5 text-sm font-mono text-[#20262B] focus:outline-none"
                 />
                 {currentQuestion.unit && (
-                  <span className="border-l border-[#E5E9EF] bg-[#F7F8FA] px-3.5 py-2.5 text-xs font-semibold text-[#24364B]">
+                  <span className="border-l border-[#E9E3D9] bg-[#FAF8F4] px-3.5 py-2.5 text-xs font-semibold text-[#20262B]">
                     {currentQuestion.unit}
                   </span>
                 )}
               </div>
-              <p className="mt-1 text-[11px] text-[#687586]">
+              <p className="mt-1 text-[11px] text-[#70777D]">
                 Standard engineering tolerance applied automatically.
               </p>
             </div>
@@ -488,12 +473,12 @@ export function QuestionSolver({
 
         {/* Practice Mode Immediate Solution Reveal */}
         {mode === 'Practice' && (
-          <div className="mt-5 pt-4 border-t border-[#E5E9EF]">
+          <div className="mt-5 pt-4 border-t border-[#E9E3D9]">
             {!isPracticeChecked ? (
               <button
                 type="button"
                 onClick={() => handleCheckSinglePractice(currentQuestion.id)}
-                className="rounded-md border border-[#14283F] bg-white px-3.5 py-1.5 text-xs font-medium text-[#14283F] hover:bg-[#F7F8FA]"
+                className="rounded-md border border-[#20262B] bg-white px-3.5 py-1.5 text-xs font-medium text-[#20262B] hover:bg-[#FAF8F4]"
               >
                 Check Answer &amp; View Solution
               </button>
@@ -501,8 +486,8 @@ export function QuestionSolver({
               <div
                 className={`rounded-md border p-4 text-xs space-y-2 ${
                   isSingleCorrect
-                    ? 'border-[#16866A]/30 bg-[#EEF7F4] text-[#16866A]'
-                    : 'border-[#E5E9EF] bg-[#F7F8FA] text-[#14283F]'
+                    ? 'border-[#BE5103]/30 bg-[#FFF4D8] text-[#BE5103]'
+                    : 'border-[#E9E3D9] bg-[#FAF8F4] text-[#20262B]'
                 }`}
               >
                 <div className="flex items-center justify-between font-semibold">
@@ -512,9 +497,9 @@ export function QuestionSolver({
                       : `Expected Answer: ${currentQuestion.correctAnswer} ${currentQuestion.unit || ''}`}
                   </span>
                 </div>
-                <p className="text-[#14283F] leading-relaxed">{currentQuestion.explanation}</p>
+                <p className="text-[#20262B] leading-relaxed">{currentQuestion.explanation}</p>
                 {currentQuestion.solutionSteps?.length > 0 && (
-                  <ol className="list-decimal pl-4 space-y-1 text-[#14283F]">
+                  <ol className="list-decimal pl-4 space-y-1 text-[#20262B]">
                     {currentQuestion.solutionSteps.map((step, sIdx) => (
                       <li key={sIdx}>{step}</li>
                     ))}
@@ -526,12 +511,12 @@ export function QuestionSolver({
         )}
 
         {/* Navigation Footer */}
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#E5E9EF] pt-4">
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#E9E3D9] pt-4">
           <button
             type="button"
             disabled={currentIndex === 0}
             onClick={() => setCurrentIndex((i) => Math.max(0, i - 1))}
-            className="inline-flex items-center gap-1.5 rounded-md border border-[#E5E9EF] bg-white px-3.5 py-2 text-xs font-medium text-[#24364B] hover:bg-[#F7F8FA] disabled:opacity-45"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#E9E3D9] bg-white px-3.5 py-2 text-xs font-semibold text-[#20262B] hover:bg-[#FAF8F4] disabled:opacity-45"
           >
             <ChevronLeft className="h-4 w-4" />
             Previous
@@ -542,7 +527,7 @@ export function QuestionSolver({
               <button
                 type="button"
                 onClick={() => setCurrentIndex((i) => Math.min(questions.length - 1, i + 1))}
-                className="inline-flex items-center gap-1.5 rounded-md border border-[#14283F] bg-[#14283F] px-3.5 py-2 text-xs font-medium text-white hover:bg-[#24364B]"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#20262B] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#313940]"
               >
                 Next
                 <ChevronRight className="h-4 w-4" />
@@ -551,7 +536,7 @@ export function QuestionSolver({
             <button
               type="button"
               onClick={handleSubmitAll}
-              className="inline-flex items-center gap-1.5 rounded-md bg-[#16866A] px-4 py-2 text-xs font-medium text-white hover:bg-[#126D56]"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#BE5103] px-4 py-2 text-xs font-semibold text-white hover:bg-[#B7410E]"
             >
               <Send className="h-3.5 w-3.5" />
               Submit {mode}

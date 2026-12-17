@@ -1,18 +1,27 @@
 import React from 'react';
+import { WaveformDivider } from '../circuit/CircuitVisuals';
 
-export function PageHeader({ title, description, actions, badge }) {
+export function PageHeader({ title, description, actions, badge, eyebrow }) {
   return (
-    <div className="mb-6 flex flex-col gap-3 border-b border-[#E5E9EF] pb-4 sm:flex-row sm:items-center sm:justify-between">
-      <div>
-        <div className="flex items-center gap-2.5">
-          <h1 className="text-xl font-semibold tracking-tight text-[#14283F]">{title}</h1>
-          {badge}
+    <div className="mb-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          {eyebrow && (
+            <p className="mb-1 text-[11px] font-bold uppercase tracking-wider text-[#069494]">
+              {eyebrow}
+            </p>
+          )}
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h1 className="text-2xl font-bold tracking-tight text-[#20262B]">{title}</h1>
+            {badge}
+          </div>
+          {description && (
+            <p className="mt-1 text-sm text-[#70777D] max-w-2xl leading-relaxed">{description}</p>
+          )}
         </div>
-        {description && (
-          <p className="mt-1 text-sm text-[#687586] max-w-2xl">{description}</p>
-        )}
+        {actions && <div className="flex flex-wrap items-center gap-2.5">{actions}</div>}
       </div>
-      {actions && <div className="flex flex-wrap items-center gap-2.5">{actions}</div>}
+      <WaveformDivider className="mt-3" />
     </div>
   );
 }

@@ -9,15 +9,15 @@ const ROLE_HOME = {
 };
 
 export function ProtectedRoute({ allowedRoles, children }) {
-  const { currentUser } = usePlatform();
+  const { activeRole } = usePlatform();
 
-  if (!currentUser) {
-    const fallbackPortal = allowedRoles?.[0] || 'student';
-    return <Navigate to={`/login/${fallbackPortal}`} replace />;
+  if (!activeRole) {
+    const targetPortal = allowedRoles?.[0] || 'student';
+    return <Navigate to={`/login/${targetPortal}`} replace />;
   }
 
-  if (allowedRoles && !allowedRoles.includes(currentUser.role)) {
-    return <Navigate to={ROLE_HOME[currentUser.role] || '/login'} replace />;
+  if (allowedRoles && !allowedRoles.includes(activeRole)) {
+    return <Navigate to={ROLE_HOME[activeRole] || '/login'} replace />;
   }
 
   return children;
