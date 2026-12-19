@@ -1,0 +1,15 @@
+# Python / FastAPI backend artifacts
+backend/.venv/
+backend/__pycache__/
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+*.db
+backend/*.db
+backend/.env
+uploads/
+backend/uploads/
+
+# OS / Editor
+.DS_Store
+Thumbs.db

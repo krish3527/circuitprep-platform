@@ -1,0 +1,26 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: circuitprep
+      POSTGRES_PASSWORD: circuitprep
+      POSTGRES_DB: circuitprep
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql+psycopg://circuitprep:circuitprep@db:5432/circuitprep
+      SECRET_KEY: change-this-in-production-to-a-long-random-secret
+    volumes:
+      - ./uploads:/app/uploads
+    depends_on:
+      - db
+
+volumes:
+  pgdata:

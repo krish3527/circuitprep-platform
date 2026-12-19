@@ -92,7 +92,7 @@ export function LoginPage({ defaultRole = 'student' }) {
     navigate(`/login/${nextRole}`, { replace: true });
   };
 
-  const handleSignInSubmit = (e) => {
+  const handleSignInSubmit = async (e) => {
     e.preventDefault();
     setErrorMsg('');
     setApiNotice('');
@@ -109,19 +109,19 @@ export function LoginPage({ defaultRole = 'student' }) {
       return;
     }
 
-    const result = signIn({
+    const result = await signIn({
       email: emailCheck.normalized,
       password,
       role,
       rememberMe,
     });
 
-    if (result.authenticated) {
+    if (result?.authenticated) {
       navigate(currentRole.redirectTo, { replace: true });
       return;
     }
 
-    setApiNotice(result.message);
+    setErrorMsg(result?.message || 'Sign in failed.');
   };
 
   const handleForgotSubmit = (e) => {
