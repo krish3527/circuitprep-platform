@@ -10,6 +10,8 @@ from fastapi.testclient import TestClient
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BACKEND_DIR))
 os.environ["DATABASE_URL"] = f"sqlite:///{(BACKEND_DIR / 'test_circuitprep.db').as_posix()}"
+os.environ["SUPABASE_URL"] = ""
+os.environ["SUPABASE_SECRET_KEY"] = ""
 
 from app.db.session import engine  # noqa: E402
 from app.main import app  # noqa: E402

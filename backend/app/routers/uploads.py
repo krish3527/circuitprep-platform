@@ -2,6 +2,7 @@ import uuid
 from pathlib import Path
 from typing import Optional
 
+import httpx
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
 from sqlalchemy.orm import Session
 
@@ -16,6 +17,25 @@ ALLOWED_MATERIAL_EXTS = {".pdf", ".doc", ".docx", ".ppt", ".pptx", ".txt", ".md"
 ALLOWED_DIAGRAM_EXTS = {".png", ".jpg", ".jpeg", ".svg", ".webp"}
 
 
+def _upload_to_supabase(object_path: str, content: bytes, content_type: str) -> str:
+    base = settings.SUPABASE_URL.rstrip("/")
+    bucket = settings.SUPABASE_STORAGE_BUCKET
+    url = f"{base}/storage/v1/object/{bucket}/{object_path}"
+    headers = {
+        "apikey": settings.SUPABASE_SECRET_KEY,
+        "Authorization": f"Bearer {settings.SUPABASE_SECRET_KEY}",
+        "Content-Type": content_type or "application/octet-stream",
+        "x-upsert": "true",
+    }
+    resp = httpx.post(url, headers=headers, content=content, timeout=20.0)
+    if resp.status_code not in (200, 201):
+        raise HTTPException(
+            status_code=502,
+            detail=f"Supabase Storage upload failed ({resp.status_code}): {resp.text}",
+        )
+    return f"{base}/storage/v1/object/public/{bucket}/{object_path}"
+
+
 def _save_upload(upload: UploadFile, subdir: str, allowed_exts: set) -> tuple[str, str]:
     orig_name = Path(upload.filename or "file").name
     ext = Path(orig_name).suffix.lower()
@@ -24,13 +44,23 @@ def _save_upload(upload: UploadFile, subdir: str, allowed_exts: set) -> tuple[st
             status_code=400,
             detail=f"Unsupported file extension '{ext}'. Allowed: {', '.join(sorted(allowed_exts))}",
         )
-    target_dir = settings.upload_path / subdir
-    target_dir.mkdir(parents=True, exist_ok=True)
-    stored_name = f"{uuid.uuid4().hex[:12]}{ext}"
-    dest = target_dir / stored_name
     content = upload.file.read()
     if len(content) > 15 * 1024 * 1024:
         raise HTTPException(status_code=413, detail="File exceeds 15 MB upload limit.")
+
+    stored_name = f"{uuid.uuid4().hex[:12]}{ext}"
+
+    if settings.supabase_enabled:
+        public_url = _upload_to_supabase(
+            f"{subdir}/{stored_name}",
+            content,
+            upload.content_type or "application/octet-stream",
+        )
+        return orig_name, public_url
+
+    target_dir = settings.upload_path / subdir
+    target_dir.mkdir(parents=True, exist_ok=True)
+    dest = target_dir / stored_name
     dest.write_bytes(content)
     return orig_name, f"/uploads/{subdir}/{stored_name}"
 

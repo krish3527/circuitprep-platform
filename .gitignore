@@ -6,6 +6,9 @@ backend/__pycache__/
 .pytest_cache/
 *.db
 backend/*.db
+.env
+.env.local
+.env.*.local
 backend/.env
 uploads/
 backend/uploads/
