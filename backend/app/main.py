@@ -1,3 +1,4 @@
+import os
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -10,11 +11,21 @@ from app.db.session import Base, SessionLocal, engine
 from app.routers import assessments, auth, curriculum, moderation, questions, system, uploads, users
 
 
+def _ensure_upload_dirs() -> bool:
+    if os.getenv("VERCEL"):
+        return False
+    try:
+        settings.upload_path.mkdir(parents=True, exist_ok=True)
+        (settings.upload_path / "materials").mkdir(parents=True, exist_ok=True)
+        (settings.upload_path / "diagrams").mkdir(parents=True, exist_ok=True)
+        return True
+    except OSError:
+        return False
+
+
 @asynccontextmanager
 async def lifespan(_: FastAPI):
-    settings.upload_path.mkdir(parents=True, exist_ok=True)
-    (settings.upload_path / "materials").mkdir(parents=True, exist_ok=True)
-    (settings.upload_path / "diagrams").mkdir(parents=True, exist_ok=True)
+    _ensure_upload_dirs()
     Base.metadata.create_all(bind=engine)
     db = SessionLocal()
     try:
@@ -38,8 +49,8 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-settings.upload_path.mkdir(parents=True, exist_ok=True)
-app.mount("/uploads", StaticFiles(directory=str(settings.upload_path)), name="uploads")
+if _ensure_upload_dirs():
+    app.mount("/uploads", StaticFiles(directory=str(settings.upload_path)), name="uploads")
 
 
 @app.get("/health")

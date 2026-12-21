@@ -6,6 +6,13 @@ from app.db.models import Activity, PracticeSession, Subject, SystemSettings, Us
 
 def seed_initial_data(db: Session) -> None:
     """Idempotent seed for structural ECA subject, 3 sessions, 15 activities, settings, and starter accounts."""
+    if (
+        db.query(SystemSettings).filter(SystemSettings.id == 1).first()
+        and db.query(Subject).filter(Subject.id == "sub-eca").first()
+        and db.query(User).filter(User.email == "admin@srmist.edu.in").first()
+    ):
+        return
+
     if not db.query(SystemSettings).filter(SystemSettings.id == 1).first():
         db.add(SystemSettings(id=1))
 
