@@ -8,8 +8,7 @@
     "backend": {
       "root": "backend",
       "framework": "fastapi",
-      "entrypoint": "main:app",
-      "routePrefix": "/api"
+      "entrypoint": "main:app"
     }
   },
   "rewrites": [
